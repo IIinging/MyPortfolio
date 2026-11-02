@@ -1,0 +1,7 @@
+node_modules
+dist
+.DS_Store
+.vite
+
+# Procreate / raw layer exports are large — keep them out of git
+art-source/

@@ -1,0 +1,318 @@
+/* ---------- Home layout ---------- */
+.home {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 0 clamp(0px, 2vw, 24px) 32px;
+}
+.home__scene-wrap {
+  position: relative;
+}
+.home__controls {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  pointer-events: none;
+  z-index: 60;
+}
+.home__controls > * {
+  pointer-events: auto;
+}
+.home__hint {
+  margin: 14px 16px 0;
+  font-size: 14px;
+  color: var(--ink-soft);
+  text-align: center;
+}
+
+/* ---------- The scene ---------- */
+.scene {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 2880 / 1800;
+  overflow: hidden;
+  perspective: 1400px;
+  background: #ffffff;
+  border-radius: 8px;
+}
+.scene__stage {
+  /* --px / --py (mouse position, -1 to 1) are set by useParallax.
+     Each layer moves a different amount at the edge of the scene: back 8×5px, front 24×9px. */
+  --bx: calc(var(--px, 0) * -8px);
+  --by: calc(var(--py, 0) * -5px);
+  --fx: calc(var(--px, 0) * -24px);
+  --fy: calc(var(--py, 0) * -9px);
+  position: absolute;
+  inset: 0;
+  transform: rotateY(calc(var(--px, 0) * 3deg)) rotateX(calc(var(--py, 0) * -2deg)) scale(1.05);
+  transform-origin: 50% 60%;
+  transition: transform 0.35s ease-out;
+}
+.scene__layer {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  user-select: none;
+  z-index: 1;
+}
+.scene__layer--front {
+  /* front.webp only covers the couch + you; position it on the full canvas */
+  left: calc(496 / 2880 * 100%);
+  top: calc(941 / 1800 * 100%);
+  width: calc(1866 / 2880 * 100%);
+  height: calc(859 / 1800 * 100%);
+  z-index: 20;
+}
+
+/* Parallax: each layer reads the CSS variables set in Bookshelf.jsx */
+.depth-back {
+  transform: translate(var(--bx, 0), var(--by, 0));
+  transition: transform 0.35s ease-out, opacity 0.3s ease;
+}
+.depth-front {
+  transform: translate(var(--fx, 0), var(--fy, 0));
+  transition: transform 0.35s ease-out, opacity 0.3s ease;
+}
+
+/* ---------- Clickable things ---------- */
+.shelf-item {
+  position: absolute;
+  padding: 0;
+  margin: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  z-index: 10;
+  --ring: var(--accent);
+}
+.shelf-item.depth-front {
+  z-index: 25;
+}
+.shelf-item img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.shelf-item:focus-visible {
+  outline: none;
+}
+.shelf-item--funFact {
+  --ring: var(--fun);
+}
+.shelf-item--lamp {
+  --ring: var(--lamp);
+}
+
+.shelf-item.is-active {
+  z-index: 40;
+}
+.shelf-item.is-active img {
+  /* Outline that follows the drawn shape */
+  filter: drop-shadow(2px 0 0 var(--ring)) drop-shadow(-2px 0 0 var(--ring))
+    drop-shadow(0 2px 0 var(--ring)) drop-shadow(0 -2px 0 var(--ring));
+}
+.shelf-item--book.is-active.depth-back {
+  transform: translate(var(--bx, 0), calc(var(--by, 0px) - 6px));
+}
+.shelf-item--funFact.is-active.depth-back,
+.shelf-item--lamp.is-active.depth-back {
+  transform: translate(var(--bx, 0), var(--by, 0)) rotate(-4deg);
+}
+.shelf-item--funFact.is-active.depth-front {
+  transform: translate(var(--fx, 0), var(--fy, 0)) rotate(-4deg);
+}
+.shelf-item.is-dimmed {
+  opacity: 0.18;
+  pointer-events: none;
+}
+
+/* ---------- Tabs and notes ---------- */
+.book-tab {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 12px);
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 14px;
+  background: #ffffff;
+  border: 2px solid var(--ring);
+  border-radius: 8px;
+  white-space: nowrap;
+  text-align: left;
+  box-shadow: 0 6px 18px rgba(30, 35, 41, 0.18);
+  pointer-events: none;
+}
+.book-tab--below {
+  bottom: auto;
+  top: calc(100% + 12px);
+}
+.book-tab__cat {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--accent-ink);
+}
+.book-tab__title {
+  font-family: var(--font-display);
+  font-size: 18px;
+  color: #1e2329;
+}
+.book-tab__cta {
+  font-size: 12px;
+  color: #4a525c;
+}
+
+.fun-note,
+.reward {
+  background: var(--note);
+  border-radius: 4px;
+  text-align: left;
+  color: #1e2329;
+  box-shadow: 0 8px 20px rgba(30, 35, 41, 0.2);
+}
+.fun-note {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 14px);
+  transform: translateX(-50%) rotate(-2deg);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 230px;
+  padding: 14px 16px;
+}
+.fun-note__label {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--note-ink);
+}
+.fun-note__text {
+  font-family: var(--font-hand);
+  font-size: 22px;
+  line-height: 1.15;
+}
+
+.fun-counter {
+  display: inline-flex;
+  gap: 10px;
+  align-items: center;
+  padding: 10px 16px;
+  background: var(--surface);
+  border: 1px solid #c9ced4;
+  border-radius: 999px;
+  font-size: 13px;
+  color: #2b2f35;
+}
+.fun-counter__dots {
+  display: flex;
+  gap: 5px;
+}
+.fun-counter__dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid #c77418;
+}
+.fun-counter__dot.is-found {
+  background: var(--fun);
+}
+
+.reward {
+  position: absolute;
+  left: 50%;
+  top: 6%;
+  transform: translateX(-50%) rotate(-1deg);
+  width: min(340px, calc(100% - 32px));
+  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 70;
+  box-shadow: 0 14px 34px rgba(30, 35, 41, 0.28);
+}
+.reward__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 400;
+}
+.reward__text {
+  margin: 0;
+  font-family: var(--font-hand);
+  font-size: 22px;
+  line-height: 1.2;
+}
+
+/* ---------- Night mode (the lamp) ---------- */
+/* Invert the line art: black lines on white become white lines on black.
+   front.webp's white fill turns black too, so it still hides the shelves. */
+:root[data-theme="night"] .scene {
+  background: #000000;
+}
+:root[data-theme="night"] .scene__layer,
+:root[data-theme="night"] .shelf-item img {
+  filter: invert(1);
+}
+:root[data-theme="night"] .shelf-item.is-active img {
+  /* Invert first, then outline, so the ring keeps its colour */
+  filter: invert(1) drop-shadow(2px 0 0 var(--ring)) drop-shadow(-2px 0 0 var(--ring))
+    drop-shadow(0 2px 0 var(--ring)) drop-shadow(0 -2px 0 var(--ring));
+}
+
+/* Just a faint warm glow around the lamp — the scene is already dark */
+.night-overlay {
+  position: absolute;
+  inset: -40px;
+  z-index: 35;
+  pointer-events: none;
+  opacity: 0;
+  background:
+    radial-gradient(
+      circle at calc(var(--glow-x) + 40px) calc(var(--glow-y) + 40px),
+      rgba(255, 196, 110, 0.34) 0,
+      rgba(255, 170, 80, 0.12) 10%,
+      rgba(255, 170, 80, 0) 22%
+    );
+  transition: opacity 0.7s ease, transform 0.35s ease-out;
+}
+.night-overlay.is-on {
+  opacity: 1;
+}
+
+/* ---------- Small screens ---------- */
+@media (max-width: 720px) {
+  .book-tab__title {
+    font-size: 15px;
+  }
+  .home__controls {
+    position: static;
+    margin-top: 12px;
+    padding: 0 16px;
+  }
+  .fun-note {
+    width: 180px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene__stage,
+  .depth-back,
+  .depth-front,
+  .night-overlay {
+    transition: none;
+  }
+}
