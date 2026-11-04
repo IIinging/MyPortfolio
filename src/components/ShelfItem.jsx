@@ -1,19 +1,18 @@
 import BookTab from "./BookTab";
 import FunFactNote from "./FunFactNote";
 
-// Turns the 2880 × 1800 pixel box into percentages so the scene can scale.
-const toPercent = ([x, y, w, h], scene) => ({
-  left: `${(x / scene.width) * 100}%`,
-  top: `${(y / scene.height) * 100}%`,
-  width: `${(w / scene.width) * 100}%`,
-  height: `${(h / scene.height) * 100}%`,
-});
-
+// box = the item's position as percentages of the scene (see toPercent in data/shelf.js).
+// align = where its tab/note lines up: "center", or "start"/"end" near the scene's edges.
+// tabBelow = open the tab under the item instead of above it.
+// peek = touch screen: the first tap shows the tab with an Open button, the next tap opens.
 export default function ShelfItem({
   item,
-  scene,
+  box,
+  align,
+  tabBelow,
   label,
   active,
+  peek,
   dimmed,
   noteOpen,
   note,
@@ -34,8 +33,8 @@ export default function ShelfItem({
     <button
       type="button"
       className={classes}
-      style={toPercent(item.box, scene)}
-      aria-label={label.aria}
+      style={box}
+      aria-label={peek && active ? `${label.aria}. Tap again to open` : label.aria}
       aria-pressed={item.type === "book" ? undefined : Boolean(label.pressed)}
       disabled={dimmed}
       onMouseEnter={() => onHover(item.slot)}
@@ -50,10 +49,12 @@ export default function ShelfItem({
           category={label.category}
           title={label.title}
           cta={label.cta}
-          below={item.tabBelow}
+          below={tabBelow}
+          align={align}
+          peek={peek}
         />
       )}
-      {noteOpen && note && <FunFactNote {...note} />}
+      {noteOpen && note && <FunFactNote {...note} align={align} />}
     </button>
   );
 }

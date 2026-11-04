@@ -148,6 +148,9 @@ button {
   cursor: pointer;
   transition: background 0.2s ease;
 }
+.filter-bar__icon {
+  display: none; /* shown only in the phone's floating tab bar (bookshelf.css) */
+}
 .filter-bar__btn:hover {
   background: #eef1f4;
 }

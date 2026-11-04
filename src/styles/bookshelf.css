@@ -7,6 +7,10 @@
 :root {
   --scene-w: min(100vw - 2 * var(--scene-gutter), max(480px, (100svh - 190 * var(--k)) * 1.6));
 }
+/* Phone layout (portrait): 1500 × 1690 canvas, so width = height × 0.8876 */
+:root:has(.scene--compact) {
+  --scene-w: min(100vw - 2 * var(--scene-gutter), max(320px, (100svh - 190 * var(--k)) * 0.8876));
+}
 .home {
   max-width: calc(var(--scene-w) + 2 * var(--scene-gutter));
   margin: 0 auto;
@@ -66,6 +70,9 @@ body:has(.home) .site-header {
   background: #ffffff;
   border-radius: 8px;
 }
+.scene--compact {
+  aspect-ratio: 1500 / 1690;
+}
 .scene__stage {
   /* --px / --py (mouse position, -1 to 1) are set by useParallax.
      Each layer moves a different amount at the edge of the scene: back 8×5px, front 24×9px. */
@@ -79,23 +86,27 @@ body:has(.home) .site-header {
   transform-origin: 50% 60%;
   transition: transform 0.35s ease-out;
 }
+/* Layers are placed by Bookshelf.jsx (inline left/top/width/height from LAYOUTS) */
 .scene__layer {
   position: absolute;
-  left: 0;
-  top: 0;
-  width: 100%;
-  height: 100%;
+  max-width: none;
   pointer-events: none;
   user-select: none;
   z-index: 1;
 }
 .scene__layer--front {
-  /* front.webp only covers the couch + you; position it on the full canvas */
-  left: calc(496 / 2880 * 100%);
-  top: calc(941 / 1800 * 100%);
-  width: calc(1866 / 2880 * 100%);
-  height: calc(859 / 1800 * 100%);
   z-index: 20;
+}
+/* Phone layout: a small window onto back.webp that fills the gap in the bottom shelf */
+.scene__patch {
+  position: absolute;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 2;
+}
+.scene__patch img {
+  position: absolute;
+  max-width: none;
 }
 
 /* Parallax: each layer reads the CSS variables set in Bookshelf.jsx */
@@ -184,6 +195,16 @@ body:has(.home) .site-header {
   bottom: auto;
   top: calc(100% + 12 * var(--k));
 }
+/* Near the scene's edges, line up with the edge instead of centring (see alignFor) */
+.book-tab--start {
+  left: 0;
+  transform: none;
+}
+.book-tab--end {
+  left: auto;
+  right: 0;
+  transform: none;
+}
 .book-tab__cat {
   font-size: calc(11 * var(--k));
   font-weight: 600;
@@ -199,6 +220,33 @@ body:has(.home) .site-header {
 .book-tab__cta {
   font-size: calc(12 * var(--k));
   color: #4a525c;
+}
+/* Touch screens: the tab can be tapped (it opens the book) and has an Open button */
+.book-tab--peek {
+  pointer-events: auto;
+}
+.book-tab__open {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  margin-top: 6px;
+  padding: 0 18px;
+  border-radius: 999px;
+  background: var(--accent-ink);
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+}
+.book-tab__open svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .fun-note,
@@ -219,6 +267,15 @@ body:has(.home) .site-header {
   gap: calc(4 * var(--k));
   width: calc(230 * var(--k));
   padding: calc(14 * var(--k)) calc(16 * var(--k));
+}
+.fun-note--start {
+  left: 0;
+  transform: rotate(-2deg);
+}
+.fun-note--end {
+  left: auto;
+  right: 0;
+  transform: rotate(-2deg);
 }
 .fun-note__label {
   font-size: calc(11 * var(--k));
@@ -243,6 +300,9 @@ body:has(.home) .site-header {
   border-radius: 999px;
   font-size: calc(13 * var(--k));
   color: #2b2f35;
+}
+.fun-counter__icon {
+  display: none; /* shown only in the phone's floating tab bar */
 }
 .fun-counter__dots {
   display: flex;
@@ -291,6 +351,7 @@ body:has(.home) .site-header {
   background: #000000;
 }
 :root[data-theme="night"] .scene__layer,
+:root[data-theme="night"] .scene__patch img,
 :root[data-theme="night"] .shelf-item img {
   filter: invert(1);
 }
@@ -325,13 +386,157 @@ body:has(.home) .site-header {
   .book-tab__title {
     font-size: 15px;
   }
-  .home__controls {
-    position: static;
-    margin-top: 12px;
-    padding: 0 16px;
-  }
   .fun-note {
     width: 180px;
+  }
+}
+
+/* ---------- Floating tab bar (phones) ----------
+   Like the bottom bar in iOS apps: a frosted-glass capsule floating above the
+   bottom of the screen, with an icon over a short label for each filter, and
+   the fun-fact count as the last item. */
+@media (max-width: 720px) {
+  .home {
+    padding-bottom: calc(104px + env(safe-area-inset-bottom, 0px));
+  }
+  .home__controls {
+    position: fixed;
+    left: 50%;
+    right: auto;
+    bottom: max(12px, env(safe-area-inset-bottom, 0px));
+    transform: translateX(-50%);
+    width: min(100% - 24px, 440px);
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    gap: 2px;
+    padding: 6px;
+    border: 1px solid rgba(30, 35, 41, 0.08);
+    border-radius: 32px;
+    background: rgba(255, 255, 255, 0.72);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    backdrop-filter: blur(20px) saturate(180%);
+    box-shadow: 0 10px 30px rgba(30, 35, 41, 0.16), 0 1px 3px rgba(30, 35, 41, 0.08);
+    z-index: 80;
+  }
+
+  /* The filters become tab items: icon on top, small label under it */
+  .home__controls .filter-bar {
+    flex: 4;
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 2px;
+    padding: 0;
+    border: none;
+    background: transparent;
+  }
+  .home__controls .filter-bar__label {
+    display: none;
+  }
+  .home__controls .filter-bar__btn {
+    flex: 1;
+    min-width: 0;
+    min-height: 52px;
+    padding: 6px 2px 5px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    border-radius: 24px;
+    color: #5b636d;
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+  }
+  .home__controls .filter-bar__btn:hover {
+    background: transparent;
+  }
+  .home__controls .filter-bar__btn[aria-pressed="true"] {
+    background: rgba(30, 35, 41, 0.08);
+    color: #1e2329;
+  }
+  .home__controls .filter-bar__icon {
+    display: block;
+    width: 22px;
+    height: 22px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .home__controls .filter-bar__btn[aria-pressed="true"] .filter-bar__icon {
+    stroke-width: 2.2;
+  }
+
+  /* Fun facts: last item, sparkle icon with the count as a little badge */
+  .home__controls .fun-counter {
+    flex: 1;
+    position: relative;
+    min-width: 0;
+    min-height: 52px;
+    padding: 6px 2px 5px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    border: none;
+    border-left: 1px solid rgba(30, 35, 41, 0.1);
+    border-radius: 0;
+    background: transparent;
+    color: #c77418;
+    font-size: 10.5px;
+    font-weight: 600;
+  }
+  .home__controls .fun-counter__icon {
+    display: block;
+    width: 22px;
+    height: 22px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linejoin: round;
+  }
+  .home__controls .fun-counter__label {
+    color: #5b636d;
+  }
+  .home__controls .fun-counter__found,
+  .home__controls .fun-counter__dots {
+    display: none;
+  }
+  .home__controls .fun-counter__count {
+    position: absolute;
+    top: 3px;
+    left: calc(50% + 6px);
+    min-width: 22px;
+    padding: 1px 5px;
+    border-radius: 999px;
+    background: #c77418;
+    color: #ffffff;
+    font-size: 10px;
+    line-height: 1.4;
+    text-align: center;
+  }
+
+  /* Night mode: dark glass */
+  :root[data-theme="night"] .home__controls {
+    border-color: rgba(255, 255, 255, 0.1);
+    background: rgba(30, 35, 52, 0.72);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+  }
+  :root[data-theme="night"] .home__controls .filter-bar__btn,
+  :root[data-theme="night"] .home__controls .fun-counter__label {
+    color: #b9bfcb;
+  }
+  :root[data-theme="night"] .home__controls .filter-bar__btn[aria-pressed="true"] {
+    background: rgba(255, 255, 255, 0.14);
+    color: #ffffff;
+  }
+  :root[data-theme="night"] .home__controls .fun-counter {
+    border-left-color: rgba(255, 255, 255, 0.12);
+    color: #f0a75a;
   }
 }
 

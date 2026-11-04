@@ -42,12 +42,13 @@ npm run build
 ## File map
 public/art/back.webp          shelves + lamp/vases/frame/plants (back layer, full 2880×1800 canvas)
 public/art/front.webp         couch + Inging, solid white fill so it hides shelves behind it when shifted
-                              (positioned via .scene__layer--front in bookshelf.css: box [496, 941, 1866, 859])
+                              (positioned from LAYOUTS in src/data/shelf.js: full box [496, 941, 1866, 859])
 public/art/items/*.webp       one transparent cut-out per clickable thing, named by shelf slot:
                               s1-b1..s1-b3 (top shelf), s2-b1..s2-b6, s3-b1..s3-b7 (s3-b2 is the leaning book),
                               s4-b1, s4-stack, lamp, globe, yarn, pillow
 src/data/projects.js          ALL content (title, category, group, summary, tech, links, body). Edit this first.
-src/data/shelf.js             slot → project id, box [x,y,w,h] on the 2880×1800 canvas, depth, type, tabBelow
+src/data/shelf.js             slot → project id, box [x,y,w,h] on the 2880×1800 canvas, compact box for phones,
+                              depth, type, tabBelow; LAYOUTS (full + compact) and toPercent()
 src/data/funFacts.js          the 3 fun facts + reward text
 src/context/ThemeContext.jsx  day/night
 src/context/FunFactsContext.jsx  found facts + reward
@@ -60,7 +61,16 @@ scripts/process-layers.py     Procreate PNG exports (art-source/layers + art-sou
 art-source/                   gitignored; raw Procreate exports go here
 
 ## How the scene works
-- Scene is responsive: `aspect-ratio: 2880/1800`, every item positioned in % of the original canvas.
+- Scene is responsive: every layer and item is positioned in % of its layout's canvas (toPercent in shelf.js).
+- Two layouts (LAYOUTS in shelf.js), picked in Bookshelf.jsx with useMediaQuery:
+  - full (2880×1800): the whole drawing — desktop, tablets, phones held sideways.
+  - compact (1500×1690): phones held upright (`max-width: 720px` + portrait). Shelves cropped to x 870–2370,
+    couch scaled to 80%, every item moved inward onto empty shelf space (each item's `compact` box), plus a
+    small `patch` copying a plain stretch of shelf over the bottom-shelf gap the couch used to hide.
+    Mocked up first on the "Phone bookshelf options" design canvas (frame 5b).
+  - Adding a book means giving it a spot in both layouts, without overlapping anything.
+- Tabs/notes near the scene's left/right edge (outer quarter; outer third on the phone layout) align to that
+  edge instead of centring (alignFor in Bookshelf.jsx).
 - Bookshelf.jsx sets CSS vars --bx/--by (back) and --fx/--fy (front) from mouse position;
   `.depth-back` / `.depth-front` read them. Active books lift 6px; eggs/lamp tilt -4deg.
 - z-order: back img 1 · back items 10 · front img 20 · front items 25 · night overlay 35 · active item 40 · controls 60 · reward 70.
@@ -80,7 +90,14 @@ Groups: projects = Projects 1–6 + course project · experience = SpryPoint, ha
   (real project names/descriptions/tech/links, SpryPoint role, grad year, 3 fun facts, reward, email/LinkedIn/GitHub).
 - Add public/resume.pdf and a favicon.
 - Nothing has been committed yet — review and make the first commit.
-- Mobile: scene scales down and controls move below it; consider a portrait version of the art later.
+- Mobile: phones use the compact layout. The filter + fun-fact counter become a floating frosted-glass tab bar
+  fixed at the bottom (icon over label, count as a badge) — "Floating tab bar" in bookshelf.css, ≤720px wide.
+  Icons live in FILTERS (FilterBar.jsx) and FunFactCounter, hidden everywhere else (list page included).
+- Tap-to-peek on touch screens (`(hover: none)`): the first tap on a book selects it (`selected` in Bookshelf.jsx)
+  and its tab shows an "Open" button; tapping the book or its tab again opens it; tapping empty scene clears it.
+  The lamp and fun facts still act on the first tap. Idle parallax drift is off on touch screens, and on the
+  phone layout tabs for the top two shelves open below the book (tabBelowFor) so they aren't cut off. The tab is inside the book's <button>, so it's never a
+  button inside a button.
 
 ## Ideas discussed but not built
 - Clicking a book opens it as an overlay with flippable pages (instead of navigating) — good React practice.
