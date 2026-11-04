@@ -37,7 +37,7 @@ npm run build
 5. **Night mode** — clicking the lamp toggles day/night (theme in context, saved in localStorage, sets
    `data-theme` on <html>). Night = navy page + dark overlay on the scene with a warm glow around the lamp.
 6. **List view** `/projects` — cards with filter + search (for recruiters who want to skim). Project detail
-   `/projects/:id`, `/about` (with #contact), 404 page.
+   `/projects/:id`, `/about` (with #contact), `/resume` (shows public/resume.pdf + download; a note until it exists), 404 page.
 
 ## File map
 public/art/back.webp          shelves + lamp/vases/frame/plants (back layer, full 2880×1800 canvas)
@@ -77,7 +77,7 @@ art-source/                   gitignored; raw Procreate exports go here
 - Book tabs open above, except top-shelf books (`tabBelow: true`) so they don't clip.
 
 ## Current shelf assignments
-Top: s1-b1 SpryPoint co-op · s1-b2 UNB degree · s1-b3 Résumé (/resume.pdf)
+Top: s1-b1 SpryPoint co-op · s1-b2 UNB degree · s1-b3 Résumé (/resume page)
 2nd: s2-b1..s2-b6 Projects 1–6
 3rd: s3-b1 Skills · s3-b2 Next chapter (leaning) · s3-b3 Award · s3-b4 Hackathon · s3-b5 Club/volunteering ·
      s3-b6 Course project · s3-b7 Certification
@@ -93,6 +93,9 @@ Groups: projects = Projects 1–6 + course project · experience = SpryPoint, ha
 - Mobile: phones use the compact layout. The filter + fun-fact counter become a floating frosted-glass tab bar
   fixed at the bottom (icon over label, count as a badge) — "Floating tab bar" in bookshelf.css, ≤720px wide.
   Icons live in FILTERS (FilterBar.jsx) and FunFactCounter, hidden everywhere else (list page included).
+- Opening a page from a book passes router state `{ from: "shelf" }`; About and Résumé then show
+  "← Back to the shelf" (components/BackToShelf.jsx). From the header links there's no back link.
+  Project pages say "Back to the list" when opened from /projects, otherwise "Back to the shelf".
 - Tap-to-peek on touch screens (`(hover: none)`): the first tap on a book selects it (`selected` in Bookshelf.jsx)
   and its tab shows an "Open" button; tapping the book or its tab again opens it; tapping empty scene clears it.
   The lamp and fun facts still act on the first tap. Idle parallax drift is off on touch screens, and on the

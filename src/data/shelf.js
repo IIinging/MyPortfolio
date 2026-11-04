@@ -57,8 +57,8 @@ export const shelfItems = [
   item("s1-b1", [246, 36, 93, 270], [280, 36, 93, 270], { project: "sprypoint", tabBelow: true }),
   item("s1-b2", [381, 61, 86, 244], [415, 61, 86, 244], { project: "unb", tabBelow: true }),
   item("s1-b3", [515, 48, 97, 259], [549, 48, 97, 259], {
-    href: "/resume.pdf",
-    label: { category: "Résumé", title: "My résumé", cta: "Click to download" },
+    to: "/resume",
+    label: { category: "Résumé", title: "My résumé", cta: "Click to open" },
     tabBelow: true,
   }),
 

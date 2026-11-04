@@ -1,6 +1,9 @@
+import BackToShelf from "../components/BackToShelf";
+
 export default function About() {
   return (
     <main className="page page--narrow">
+      <BackToShelf />
       <h1 className="page__title">About me</h1>
       <p className="lead">
         I’m Inging, a Computer Science student at the University of New Brunswick, currently on

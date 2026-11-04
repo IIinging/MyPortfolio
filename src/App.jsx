@@ -5,6 +5,7 @@ import Home from "./pages/Home";
 import ProjectsPage from "./pages/ProjectsPage";
 import ProjectPage from "./pages/ProjectPage";
 import About from "./pages/About";
+import Resume from "./pages/Resume";
 import NotFound from "./pages/NotFound";
 
 // Scroll to the top (or to #anchor) when the route changes.
@@ -27,6 +28,7 @@ export default function App() {
         <Route path="/projects" element={<ProjectsPage />} />
         <Route path="/projects/:id" element={<ProjectPage />} />
         <Route path="/about" element={<About />} />
+        <Route path="/resume" element={<Resume />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
     </>

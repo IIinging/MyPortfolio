@@ -81,8 +81,8 @@ export default function Bookshelf({ filter }) {
       markFound(item.fact);
       return setOpenFact((open) => (open === item.fact ? null : item.fact));
     }
-    if (item.href) return window.open(item.href, "_blank", "noopener");
-    navigate(item.to ?? `/projects/${item.project}`);
+    // state tells the page it was opened from the shelf, so it can offer a way back
+    navigate(item.to ?? `/projects/${item.project}`, { state: { from: "shelf" } });
   };
 
   // On touch screens the first tap on a book only selects it (its tab shows an

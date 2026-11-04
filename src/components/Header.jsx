@@ -12,7 +12,7 @@ export default function Header() {
       </Link>
       <nav className="site-header__nav" aria-label="Main">
         <NavLink to="/about">About</NavLink>
-        <a href="/resume.pdf">Resume</a>
+        <NavLink to="/resume">Resume</NavLink>
         {/* Plain Link: NavLink ignores the #hash, so it would mark About and Contact both as current */}
         <Link to="/about#contact">Contact</Link>
         {onListPage ? (
