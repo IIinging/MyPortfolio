@@ -1,26 +1,27 @@
 .page {
-  max-width: 1200px;
+  max-width: calc(1440 * var(--k));
   margin: 0 auto;
-  padding: 24px clamp(16px, 4vw, 48px) 64px;
+  padding: calc(24 * var(--k)) clamp(16px, 4vw, calc(48 * var(--k))) calc(64 * var(--k));
 }
 .page--narrow {
-  max-width: 760px;
+  max-width: calc(760 * var(--k));
 }
 .page__title {
   font-family: var(--font-display);
   font-weight: 400;
-  font-size: clamp(32px, 4vw, 44px);
+  font-size: clamp(32px, 4vw, calc(44 * var(--k)));
   line-height: 1.15;
-  margin: 8px 0 16px;
+  margin: calc(8 * var(--k)) 0 calc(16 * var(--k));
 }
 .lead {
-  font-size: 18px;
+  font-size: calc(18 * var(--k));
   color: var(--ink-soft);
 }
 .back-link {
-  display: inline-block;
-  margin-bottom: 20px;
-  font-size: 14px;
+  display: block;
+  width: fit-content;
+  margin-bottom: calc(20 * var(--k));
+  font-size: calc(14 * var(--k));
   text-decoration: none;
   color: var(--ink-soft);
 }
@@ -28,14 +29,14 @@
 .list-controls {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: calc(12 * var(--k));
   align-items: center;
-  margin-bottom: 28px;
+  margin-bottom: calc(28 * var(--k));
 }
 .search input {
-  min-height: 46px;
+  min-height: calc(46 * var(--k));
   width: min(320px, 100%);
-  padding: 10px 16px;
+  padding: calc(10 * var(--k)) calc(16 * var(--k));
   border: 1px solid var(--line);
   border-radius: 999px;
   background: transparent;
@@ -46,15 +47,15 @@
 .card-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: 20px;
+  gap: calc(20 * var(--k));
 }
 .project-card {
-  padding: 20px;
+  padding: calc(20 * var(--k));
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: calc(10 * var(--k));
 }
 .project-card__cat {
-  font-size: 11px;
+  font-size: calc(11 * var(--k));
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -64,10 +65,10 @@
   color: #8db8f5;
 }
 .project-card__title {
-  margin: 6px 0 8px;
+  margin: calc(6 * var(--k)) 0 calc(8 * var(--k));
   font-family: var(--font-display);
   font-weight: 400;
-  font-size: 22px;
+  font-size: calc(22 * var(--k));
 }
 .project-card__title a {
   text-decoration: none;
@@ -82,10 +83,10 @@
 }
 .link-row {
   display: flex;
-  gap: 20px;
-  margin-top: 24px;
+  gap: calc(20 * var(--k));
+  margin-top: calc(24 * var(--k));
   font-weight: 600;
 }
 .link-list {
-  padding-left: 18px;
+  padding-left: calc(18 * var(--k));
 }

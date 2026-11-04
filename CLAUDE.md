@@ -91,3 +91,13 @@ Groups: projects = Projects 1–6 + course project · experience = SpryPoint, ha
 ## Preferences
 - Keep it plain JavaScript; React for practice, but don't add heavy libraries (no Redux, no backend).
 - Keep accessibility: real <button>s, aria labels, keyboard focus, reduced-motion support.
+
+## Checking UI changes
+After any change that affects what the site looks like or how it behaves, check it interactively in
+Inging's real Chrome through the **Claude in Chrome** extension (`mcp__claude-in-chrome__*` tools), not
+only the built-in browser pane:
+- Open a new tab on the running dev server (http://localhost:5173 — start `npm run dev` if it isn't up).
+- Click/hover through what changed, and also the pages around it: home (day + night, hover tabs, filters,
+  fun facts), /projects, a project page, /about, 404.
+- Check a big window and a narrow (phone) width, and the console for errors.
+- Close the tabs you opened when done.

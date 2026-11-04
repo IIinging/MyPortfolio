@@ -14,6 +14,13 @@
   --font-body: Inter, system-ui, -apple-system, sans-serif;
   --font-hand: Caveat, cursive;
   color-scheme: light;
+
+  /* --k is the site's "pixel": 1px on normal screens, bigger on big screens, so the whole
+     site scales up with the home-page scene. Sizes are written as calc(N * var(--k)) —
+     read them as "N px". It grows once the scene could be wider than 1440px
+     (see --scene-w in bookshelf.css) and never drops below 1px. */
+  --scene-gutter: clamp(0px, 2vw, 24px);
+  --k: max(1px, min((100vw - 2 * var(--scene-gutter)) / 1440, 100svh / 1090));
 }
 
 :root[data-theme="night"] {
@@ -36,6 +43,7 @@ body {
   background: var(--bg);
   color: var(--ink);
   font-family: var(--font-body);
+  font-size: calc(16 * var(--k));
   line-height: 1.55;
   transition: background 0.6s ease, color 0.6s ease;
 }
@@ -75,10 +83,10 @@ button {
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
-  gap: 16px;
-  max-width: 1440px;
+  gap: calc(16 * var(--k));
+  max-width: calc(1440 * var(--k));
   margin: 0 auto;
-  padding: 24px clamp(16px, 4vw, 48px);
+  padding: calc(24 * var(--k)) clamp(16px, 4vw, calc(48 * var(--k)));
 }
 .site-header__name {
   display: flex;
@@ -87,26 +95,26 @@ button {
 }
 .site-header__title {
   font-family: var(--font-display);
-  font-size: clamp(26px, 3vw, 34px);
+  font-size: clamp(26px, 3vw, calc(34 * var(--k)));
   line-height: 1.1;
 }
 .site-header__sub {
-  font-size: 15px;
+  font-size: calc(15 * var(--k));
   color: var(--ink-soft);
 }
 .site-header__nav {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 24px;
+  gap: calc(8 * var(--k)) calc(24 * var(--k));
   align-items: center;
-  font-size: 15px;
+  font-size: calc(15 * var(--k));
   font-weight: 500;
 }
 .site-header__nav a {
   text-decoration: none;
 }
 .pill-link {
-  padding: 10px 16px;
+  padding: calc(10 * var(--k)) calc(16 * var(--k));
   border: 1.5px solid currentColor;
   border-radius: 999px;
 }
@@ -115,27 +123,27 @@ button {
 .filter-bar {
   display: inline-flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: calc(6 * var(--k));
   align-items: center;
-  padding: 6px;
+  padding: calc(6 * var(--k));
   background: var(--surface);
   border: 1px solid #c9ced4;
   border-radius: 999px;
   color: #1e2329;
 }
 .filter-bar__label {
-  font-size: 13px;
+  font-size: calc(13 * var(--k));
   color: #4a525c;
-  padding: 0 6px 0 8px;
+  padding: 0 calc(6 * var(--k)) 0 calc(8 * var(--k));
 }
 .filter-bar__btn {
-  min-height: 36px;
-  padding: 6px 14px;
+  min-height: calc(36 * var(--k));
+  padding: calc(6 * var(--k)) calc(14 * var(--k));
   border: none;
   border-radius: 999px;
   background: transparent;
   color: #1e2329;
-  font-size: 13px;
+  font-size: calc(13 * var(--k));
   font-weight: 600;
   cursor: pointer;
   transition: background 0.2s ease;
@@ -150,13 +158,13 @@ button {
 
 .outline-btn {
   align-self: flex-start;
-  min-height: 44px;
-  padding: 8px 18px;
+  min-height: calc(44 * var(--k));
+  padding: calc(8 * var(--k)) calc(18 * var(--k));
   border: 1.5px solid #1e2329;
   border-radius: 999px;
   background: transparent;
   color: #1e2329;
-  font-size: 14px;
+  font-size: calc(14 * var(--k));
   font-weight: 600;
   cursor: pointer;
 }
@@ -164,15 +172,25 @@ button {
 .tag-list {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: calc(6 * var(--k));
   padding: 0;
-  margin: 12px 0;
+  margin: calc(12 * var(--k)) 0;
   list-style: none;
 }
 .tag-list li {
-  padding: 3px 10px;
+  padding: calc(3 * var(--k)) calc(10 * var(--k));
   border: 1px solid var(--line);
   border-radius: 999px;
-  font-size: 13px;
+  font-size: calc(13 * var(--k));
   color: var(--ink-soft);
+}
+
+/* Phones: fit all four filter buttons on one line ("Show" stays as the group's aria-label) */
+@media (max-width: 480px) {
+  .filter-bar__label {
+    display: none;
+  }
+  .filter-bar__btn {
+    padding-inline: 10px;
+  }
 }

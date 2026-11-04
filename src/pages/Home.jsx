@@ -20,7 +20,9 @@ export default function Home() {
         <RewardNote />
       </div>
       <p className="home__hint">
-        Hover a book to peek · psst, a few things here hide fun facts ·{" "}
+        {/* CSS shows one or the other: phones can't hover */}
+        <span className="hint--hover">Hover</span>
+        <span className="hint--touch">Tap</span> a book to peek · psst, a few things here hide fun facts ·{" "}
         <Link to="/projects">Prefer a list?</Link>
       </p>
     </main>
