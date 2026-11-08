@@ -27,15 +27,16 @@ npm run build
 
 ## Features (all implemented)
 1. **Interactive bookshelf** — 18 clickable books/stack, hover tab, outline via CSS drop-shadow on transparent cut-outs.
-2. **3D parallax** — two depth layers (back = shelves/books/decor, front = couch + Inging). Mouse moves layers
-   different amounts + slight rotateX/rotateY tilt on the stage. Idle drift when the mouse isn't over the scene.
+2. **3D parallax** — three depth layers (back = shelves/books/decor, front = couch + Inging, near = side table + lamp).
+   Mouse moves layers different amounts + slight rotateX/rotateY tilt on the stage. Idle drift when the mouse isn't over the scene.
    Fully disabled under `prefers-reduced-motion`.
 3. **Filter the shelf** (All / Projects / Experience / Education) — non-matching books fade to 18% and aren't clickable.
    Same FilterBar is reused on the list page.
-4. **Fun-fact easter eggs** — globe, yarn, couch pillow. Click → yellow sticky note. Counter "Fun facts found ●○○ 1/3",
-   progress saved in localStorage; finding all 3 shows a reward note.
+4. **Fun-fact easter eggs** — globe, yarn, couch pillow, palette. Click → yellow sticky note. Counter "Fun facts found
+   ●○○○ 1/4", progress saved in localStorage; finding all 4 shows a reward note and the counter becomes "View reward".
 5. **Night mode** — clicking the lamp toggles day/night (theme in context, saved in localStorage, sets
-   `data-theme` on <html>). Night = navy page + dark overlay on the scene with a warm glow around the lamp.
+   `data-theme` on <html>). Night = navy page, the line art inverted (white on black), a warm glow, and a lamp-lit circle where the
+   drawing is dark lines on light paper again (so Inging's face stays lit).
 6. **List view** `/projects` — cards with filter + search (for recruiters who want to skim). Project detail
    `/projects/:id`, `/about` (with #contact), `/resume` (shows public/resume.pdf + download; a note until it exists), 404 page.
 
@@ -93,47 +94,51 @@ Groups: projects = accounting-app, fractals-3d, portfolio-site · experience = s
 Phone number from the résumés is deliberately NOT on the site.
 
 ## TODO (needs Inging's input)
-- Remaining [bracketed] placeholders: reading list,
-  next-chapter goals, About intro sentence, the fun-fact reward text (src/data/funFacts.js).
-- Fun facts are filled in (globe = places visited, yarn = crochet, pillow = naps). Notes open on whichever side
-  of the item has more room (noteBelowFor); phone notes are 240px wide. FunFactNote then measures itself against
-  the scene (and the filter bar over it): other side → wider note → shrink (down to 60%), so it never gets cut off.
-- Once all 3 are found, the fun-fact counter turns into a "View reward" button (gift icon in the phone bar)
+- Fill in the remaining [bracketed] placeholders:
+  - fun-fact reward text (src/data/funFacts.js)
+  - About intro sentence (src/pages/About.jsx)
+  - reading list summary + books (`reading-list` in src/data/projects.js)
+  - Next chapter goals (`next-chapter` in src/data/projects.js)
+- The favicon is the yarn ball for now (public/favicon-16.png, favicon-32.png, apple-touch-icon.png, linked in
+  index.html) — swap it for something else if Inging draws one.
+
+## How things work (notes)
+- Book animation = Inging's own Procreate frames (11 frames, art-source/animation/frame-01..11.png →
+  `python3 scripts/process-book-frames.py` → public/art/book/frame-XX.webp, white-filled and cropped to one box).
+  components/BookFlip.jsx plays them at 18 fps: forward when a book is clicked, then grows the open book into
+  the project page and navigates; backward when "← Back to the shelf" is used (link passes state
+  { closing: true, project }; Bookshelf plays "close", then clears it).
+  The animation plays centred on where the page draws the book (measured with a hidden copy of the page layout),
+  so the open book only grows, never slides. The book's writing (components/BookPages.jsx, shared with ProjectPage)
+  fades in from frame 9 and fades out as frame 10 shows when closing.
+  Click skips; off under prefers-reduced-motion. Change FRAME_COUNT in BookFlip.jsx if the frame count changes.
+- Project pages are that open book: the last frame is the background (.book-spread in pages.css), title/summary/
+  tech/links on the left page, the story on the right (page areas measured from the frame). Below 720px it's a plain page.
+- Lamp: the light switch is the lamp on the side table in front of the couch. Table (public/art/table.webp,
+  LAYOUTS.near) and lamp (depth "near") share the nearest parallax layer. The old shelf lamp was erased from
+  back.webp (originals in art-source/backup/).
+  Night glow (LAYOUTS.lampGlow) sits between the lamp and Inging's face so her face stays lit while the room dims.
+  Inside the lamp's light (LAYOUTS.lampLight: a circle centred on the lamp shade, .lamp-light) the night inversion
+  is undone with backdrop-filter, so her face, the lamp and the table are dark lines on warm light paper, fading out
+  into the dark room. Items in the middle of it (isLit in Bookshelf.jsx → .is-lit) keep that look when hovered.
+- Fun facts: globe (12 countries), yarn (crochet), pillow (naps), palette (painting — on the 2nd shelf where the old
+  lamp was). Notes open on whichever side of the item has more room (noteBelowFor); phone notes are 240px wide.
+  FunFactNote then measures itself against the scene: other side → wider note → shrink (down to 60%), so it never
+  gets cut off. Once all 4 are found, the counter turns into a "View reward" button (gift icon in the phone bar)
   that reopens the reward note (openReward in FunFactsContext).
-- Add a favicon.
-- Nothing has been committed yet — review and make the first commit.
 - Desktop: the filter + fun-fact counter sit in a row under the scene (never over the drawing); --scene-w leaves
   room for it (254px of height). Under 680px tall the row drops its "Show" / "Fun facts found" words to stay on one line.
 - Mobile: phones use the compact layout. The filter + fun-fact counter become a floating frosted-glass tab bar
   fixed at the bottom (icon over label, count as a badge) — "Floating tab bar" in bookshelf.css, ≤720px wide.
   Icons live in FILTERS (FilterBar.jsx) and FunFactCounter, hidden everywhere else (list page included).
-- Book animation = Inging's own Procreate frames (11 frames, art-source/animation/frame-01..11.png →
-  `python3 scripts/process-book-frames.py` → public/art/book/frame-XX.webp, white-filled and cropped to one box).
-  components/BookFlip.jsx plays them at 18 fps: forward when a book is clicked, then zooms the open book to where
-  the project page draws it and navigates; backward when
-  "← Back to the shelf" is used (link passes state { closing: true }; Bookshelf plays "close", then clears it).
-  The animation plays centred on where the page draws the book (measured), so the open book only grows into the page.
-  The book's writing (components/BookPages.jsx, shared with ProjectPage) fades in from frame 9 and fades out
-  as frame 10 shows when closing.
-  Click skips; off under prefers-reduced-motion. Change FRAME_COUNT in BookFlip.jsx if the frame count changes.
-- Project pages are that open book: the last frame is the background (.book-spread in pages.css), title/summary/
-  tech/links on the left page, the story on the right (page areas measured from the frame). Below 720px it's a plain page.
-- Lamp: the light switch is now the lamp on the side table in front of the couch. Table (public/art/table.webp,
-  LAYOUTS.near) and lamp (depth "near") share the nearest parallax layer. The old shelf lamp was erased from
-  back.webp (originals in art-source/backup/).
-  Night glow (LAYOUTS.lampGlow) sits between the lamp and Inging's face so her face stays lit while the room dims.
-  Inside the lamp's light (LAYOUTS.lampLight: a circle centred on the lamp shade, .lamp-light) the night inversion is undone with backdrop-filter, so
-  her face, the lamp and the table are dark lines on warm light paper, fading out into the dark room. Items in the
-  middle of it (isLit in Bookshelf.jsx → .is-lit) keep that look when hovered.
-- Fun facts: globe, yarn, pillow, palette (the palette sits on the 2nd shelf where the old lamp was).
-- New art from Drive ("Portfolio website" folder) is in art-source/drive/ (gitignored).
+- Tap-to-peek on touch screens (`(hover: none)`): the first tap on a book selects it (`selected` in Bookshelf.jsx)
+  and its tab shows an "Open" button; tapping the book or its tab again opens it; tapping empty scene clears it.
+  The lamp and fun facts still act on the first tap. Idle parallax drift is off on touch screens. The tab is inside
+  the book's <button>, so it's never a button inside a button.
 - Opening a page from a book passes router state `{ from: "shelf" }`; About and Résumé then show
   "← Back to the shelf" (components/BackToShelf.jsx). From the header links there's no back link.
   Project pages say "Back to the list" when opened from /projects, otherwise "Back to the shelf".
-- Tap-to-peek on touch screens (`(hover: none)`): the first tap on a book selects it (`selected` in Bookshelf.jsx)
-  and its tab shows an "Open" button; tapping the book or its tab again opens it; tapping empty scene clears it.
-  The lamp and fun facts still act on the first tap. Idle parallax drift is off on touch screens. The tab is inside the book's <button>, so it's never a
-  button inside a button.
+- New art from Drive ("Portfolio website" folder) is in art-source/drive/ (gitignored).
 
 ## Ideas discussed but not built
 - Scroll story: zoom into the shelf, books open into project pages as you scroll (GSAP ScrollTrigger).
@@ -145,11 +150,11 @@ Phone number from the résumés is deliberately NOT on the site.
 - Keep accessibility: real <button>s, aria labels, keyboard focus, reduced-motion support.
 
 ## Checking UI changes
-After any change that affects what the site looks like or how it behaves, check it interactively in
-Inging's real Chrome through the **Claude in Chrome** extension (`mcp__claude-in-chrome__*` tools), not
-only the built-in browser pane:
-- Open a new tab on the running dev server (http://localhost:5173 — start `npm run dev` if it isn't up).
+After any change that affects what the site looks like or how it behaves, check it interactively in the
+**built-in browser** (the browser pane in the Claude app, `mcp__Claude_Browser__*` tools) — not the Claude in
+Chrome extension:
+- Use the running dev server (http://localhost:5173, or the port it reports — start `npm run dev` if it isn't up).
 - Click/hover through what changed, and also the pages around it: home (day + night, hover tabs, filters,
   fun facts), /projects, a project page, /about, 404.
 - Check a big window and a narrow (phone) width, and the console for errors.
-- Close the tabs you opened when done.
+- Put things back as they were afterwards (day/night theme, window size).
