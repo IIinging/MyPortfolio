@@ -1,4 +1,4 @@
-import { Route, Routes, useLocation } from "react-router-dom";
+import { matchPath, Route, Routes, useLocation } from "react-router-dom";
 import { useEffect } from "react";
 import Header from "./components/Header";
 import Home from "./pages/Home";
@@ -7,6 +7,8 @@ import ProjectPage from "./pages/ProjectPage";
 import About from "./pages/About";
 import Resume from "./pages/Resume";
 import NotFound from "./pages/NotFound";
+import { getProject } from "./data/projects";
+import { useMediaQuery } from "./hooks/useMediaQuery";
 
 // Scroll to the top (or to #anchor) when the route changes.
 function ScrollManager() {
@@ -19,18 +21,32 @@ function ScrollManager() {
 }
 
 export default function App() {
+  const location = useLocation();
+  // Phones show project pages as plain pages, with no shelf behind them
+  const wide = useMediaQuery("(min-width: 721px)");
+
+  // An open book lies over the bookshelf (unless it was opened from the list page):
+  // the same Home stays mounted underneath, faded, so the shelf never gets swapped
+  // for a fresh copy when the book finishes opening or starts closing.
+  const book = matchPath("/projects/:id", location.pathname);
+  const overShelf = Boolean(wide && book && getProject(book.params.id) && location.state?.from !== "list");
+  const showHome = location.pathname === "/" || overShelf;
+
   return (
     <>
       <ScrollManager />
       <Header />
-      <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/projects" element={<ProjectsPage />} />
-        <Route path="/projects/:id" element={<ProjectPage />} />
-        <Route path="/about" element={<About />} />
-        <Route path="/resume" element={<Resume />} />
-        <Route path="*" element={<NotFound />} />
-      </Routes>
+      <div className="app-stage">
+        {showHome && <Home behind={overShelf} />}
+        <Routes>
+          <Route path="/" element={null} />
+          <Route path="/projects" element={<ProjectsPage />} />
+          <Route path="/projects/:id" element={<ProjectPage overShelf={overShelf} />} />
+          <Route path="/about" element={<About />} />
+          <Route path="/resume" element={<Resume />} />
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+      </div>
     </>
   );
 }

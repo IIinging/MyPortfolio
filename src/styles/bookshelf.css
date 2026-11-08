@@ -360,7 +360,7 @@ body:has(.home) .site-header {
 }
 .fun-note__text {
   font-family: var(--font-hand);
-  font-size: calc(22 * var(--k));
+  font-size: calc(18 * var(--k));
   line-height: 1.15;
 }
 
@@ -508,7 +508,7 @@ body:has(.home) .site-header {
     padding: 10px 14px;
   }
   .fun-note__text {
-    font-size: 18px;
+    font-size: 16px;
     line-height: 1.05;
   }
 }
@@ -694,7 +694,9 @@ body:has(.home) .site-header {
   z-index: 200;
   display: grid;
   place-items: center;
-  background: var(--bg);
+  /* See-through, so the shelf stays visible behind the book, faded: the same as the
+     project page's faded shelf (.home--behind, opacity 0.35), so nothing jumps */
+  background: color-mix(in srgb, var(--bg) 65%, transparent);
   cursor: pointer;
 }
 .book-flip--open {

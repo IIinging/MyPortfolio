@@ -33,10 +33,34 @@ export default function Bookshelf({ filter }) {
   // The hand-drawn book animation (BookFlip): "open" before going to a book's page,
   // "close" when coming back from one ("Back to the shelf" passes state { closing: true }).
   const location = useLocation();
-  const [flip, setFlip] = useState(() =>
-    location.state?.closing && !reducedMotion ? { direction: "close", project: location.state.project } : null
-  );
+  const closingFlip = () =>
+    location.state?.closing && !reducedMotion ? { direction: "close", project: location.state.project } : null;
+  const [flip, setFlip] = useState(closingFlip);
+  // The shelf stays mounted under an open book (App.jsx), so coming back from one is a
+  // new location rather than a fresh shelf: start the closing animation right here,
+  // during this render, so there's never a frame of the full shelf before it.
+  const [seenKey, setSeenKey] = useState(location.key);
+  if (location.key !== seenKey) {
+    setSeenKey(location.key);
+    if (closingFlip()) setFlip(closingFlip());
+  }
   useEffect(preloadBookFrames, []);
+
+  // An open fun-fact note closes on a click anywhere outside it (or Esc). Clicking a fun
+  // fact itself is left to activate(): the same one toggles, another one switches.
+  useEffect(() => {
+    if (!openFact) return;
+    const onClick = (e) => {
+      if (!e.target.closest(".shelf-item--funFact")) setOpenFact(null);
+    };
+    const onKey = (e) => e.key === "Escape" && setOpenFact(null);
+    document.addEventListener("click", onClick);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("click", onClick);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [openFact]);
 
   // Books peek first on touch screens; the lamp and fun facts still act on the first tap.
   const peeks = (item) => touch && item.type === "book";
@@ -116,7 +140,11 @@ export default function Bookshelf({ filter }) {
   const openPage = (item) => navigate(item.to ?? `/projects/${item.project}`, { state: { from: "shelf" } });
 
   const flipDone = () => {
-    if (flip.direction === "open") return openPage(flip.item);
+    if (flip.direction === "open") {
+      // The book page now lies over this (faded) shelf, so the animation can go
+      openPage(flip.item);
+      return setFlip(null);
+    }
     setFlip(null);
     // Forget the "closing" state so a refresh doesn't replay it
     navigate(location.pathname, { replace: true, state: null });
@@ -131,7 +159,8 @@ export default function Bookshelf({ filter }) {
   };
 
   // Which item shows its tab: the hovered/focused one with a mouse, the selected one on touch.
-  const isShowing = (item) => (touch ? selected === item.slot : hovered === item.slot);
+  // No tabs while the book animation plays over the (faded) shelf.
+  const isShowing = (item) => !flip && (touch ? selected === item.slot : hovered === item.slot);
 
   // Tapping empty space in the scene puts the peeking book back.
   const onSceneClick = (e) => {

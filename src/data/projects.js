@@ -6,7 +6,7 @@
 // hideFromList: true keeps a book on the shelf but off the "View as list" page.
 // id is also the page address: /projects/<id>. Which book shows which entry is set in shelf.js.
 // spine: the short name written up the book’s spine on the shelf (a word or two).
-// Leave it out for a blank spine (like Next chapter).
+// Leave it out for a blank spine (like Next chapter and the reading list).
 // links: any of { github, demo, paper, contact }; each shows as a link at the bottom of the page.
 // contact: true adds a "Let’s talk" link to the contact section of the About page.
 // body: paragraphs. A paragraph can also be { text, link: { href, label } } to end it with its own link.
@@ -243,7 +243,6 @@ export const projects = [
   {
     id: "reading-list",
     title: "What I’m reading",
-    spine: "Reading List",
     category: "Reading list",
     group: "other",
     hideFromList: true,

@@ -28,8 +28,7 @@ npm run build
 ## Features (all implemented)
 1. **Interactive bookshelf** — 16 clickable books/stack (plus spare drawn books kept hidden for later), hover tab, outline via CSS drop-shadow on transparent cut-outs.
    Each book has its short name written up its spine in the handwriting font (`spine` in projects.js, .spine in
-   bookshelf.css; the flat reading-list stack has it across, `spineAcross` in shelf.js;
-   Next chapter is left blank on purpose).
+   bookshelf.css; `spineAcross` in shelf.js for books lying flat). Next chapter and the reading list are left blank on purpose.
 2. **3D parallax** — three depth layers (back = shelves/books/decor, front = couch + Inging, near = side table + lamp).
    Mouse moves layers different amounts + slight rotateX/rotateY tilt on the stage. Idle drift when the mouse isn't over the scene.
    Fully disabled under `prefers-reduced-motion`.
@@ -118,6 +117,12 @@ Phone number from the résumés is deliberately NOT on the site.
   Click skips; off under prefers-reduced-motion. Change FRAME_COUNT in BookFlip.jsx if the frame count changes.
 - Project pages are that open book: the last frame is the background (.book-spread in pages.css), title/summary/
   tech/links on the left page, the story on the right (page areas measured from the frame). Below 720px it's a plain page.
+  On big screens (unless opened from the list) the book lies over the shelf: App.jsx keeps Home mounted under
+  /projects/:id, faded to 35% and inert (.home--behind), and the page is laid on top (.book-page--over in
+  .app-stage). It's the same shelf the whole time, never a fresh copy, so nothing jumps when the book finishes
+  opening or starts closing (Bookshelf starts the closing flip during render when it sees a new "closing"
+  location). BookFlip's overlay is see-through by the same amount and starts under the header. Clicking anywhere outside the book (.book-spread__book marks the
+  drawn book) or pressing Esc closes the book and goes back, like "← Back to the shelf". Not on phones or from the list.
 - Lamp: the light switch is the lamp on the side table in front of the couch. Table (public/art/table.webp,
   LAYOUTS.near) and lamp (depth "near") share the nearest parallax layer. The old shelf lamp was erased from
   back.webp (originals in art-source/backup/).

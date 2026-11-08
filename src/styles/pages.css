@@ -106,11 +106,44 @@
    page areas below were measured from it (spine at 50%, pages from ~18% to ~81% down).
    Text sizes use cqw (1% of the book's width) so the text scales with the book. */
 .book-page {
+  position: relative;
+  z-index: 1; /* above the faded shelf */
   max-width: none;
   padding-bottom: 16px;
   /* cut off the frame's empty (transparent) space around the open book, so it
      doesn't make the page scroll */
   overflow: clip;
+}
+/* Pages sit in .app-stage (App.jsx). When a book is open over the shelf, the home page
+   stays mounted underneath, faded (.home--behind), and the book page is laid on top of
+   it in the same spot, so the shelf is never swapped for a fresh copy. BookFlip's
+   overlay fades the shelf the same amount (35%), so nothing changes when it ends. */
+.app-stage {
+  position: relative;
+}
+.book-page--over {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+}
+.home--behind {
+  opacity: 0.35;
+  pointer-events: none;
+}
+/* Clicking anywhere outside the book goes back to the shelf */
+body:has(.book-page--over) {
+  cursor: pointer;
+}
+.book-spread__book {
+  position: absolute;
+  inset: 13% 2% 13.5%; /* the drawn open book inside the frame */
+  pointer-events: auto;
+  cursor: auto;
+}
+.book-spread__page,
+body:has(.book-page--over) .site-header {
+  cursor: auto;
 }
 .book-spread {
   /* BookFlip.jsx measures this size and spot, plays the opening animation centred
@@ -130,7 +163,11 @@
   pointer-events: none; /* the empty top must not cover the back link */
   animation: book-spread-in 320ms ease-out;
 }
-/* The opening animation ends on this exact spot, so the page only needs a soft fade-in */
+/* The opening animation ends on this exact spot, so the page only needs a soft fade-in
+   (none over the shelf: there the animation hands over to it with nothing to fade) */
+.book-page--over .book-spread {
+  animation: none;
+}
 @keyframes book-spread-in {
   from {
     opacity: 0.6;
@@ -195,7 +232,7 @@
   font-size: 1.5cqw;
 }
 
-/* Phones: the spread is too small to read, so it's a normal page */
+/* Phones: the spread is too small to read, so it's a normal page (no shelf behind it) */
 @media (max-width: 720px) {
   .book-spread {
     width: auto;

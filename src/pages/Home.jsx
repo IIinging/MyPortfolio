@@ -5,11 +5,17 @@ import FilterBar from "../components/FilterBar";
 import FunFactCounter from "../components/FunFactCounter";
 import RewardNote from "../components/RewardNote";
 
-export default function Home() {
+// behind: an open book is lying over the shelf (see App.jsx), so the whole page is
+// faded and can't be clicked or reached by keyboard / screen reader until it closes.
+export default function Home({ behind = false }) {
   const [filter, setFilter] = useState("all");
 
   return (
-    <main className="home">
+    <main
+      className={`home ${behind ? "home--behind" : ""}`}
+      aria-hidden={behind || undefined}
+      inert={behind ? "" : undefined}
+    >
       <h1 className="visually-hidden">Inging Limmanee, portfolio</h1>
       <div className="home__scene-wrap">
         <Bookshelf filter={filter} />

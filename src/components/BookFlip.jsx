@@ -38,6 +38,7 @@ export default function BookFlip({ direction, project, onDone }) {
   const [fading, setFading] = useState(false);
   const doneRef = useRef(false);
   const framesRef = useRef(null);
+  const overlayRef = useRef(null);
   const targetRef = useRef(null); // the page book's rect (null on phones)
   // Phones show the page without the book, so there's no writing to show on it
   const [showsText] = useState(() => Boolean(project) && window.innerWidth > 720);
@@ -68,6 +69,9 @@ export default function BookFlip({ direction, project, onDone }) {
   // Play the animation centred on the page's book, so when it opens it only has to
   // grow (from its centre) to become the page — it never slides anywhere.
   useLayoutEffect(() => {
+    // Start the overlay under the header, so the header stays sharp like on the page
+    const header = document.querySelector(".site-header");
+    if (header) overlayRef.current.style.top = `${Math.max(0, header.getBoundingClientRect().bottom)}px`;
     if (window.innerWidth <= 720) return; // phones: the page has no book, keep it centred
     const target = measurePageBook();
     if (!target) return;
@@ -108,6 +112,7 @@ export default function BookFlip({ direction, project, onDone }) {
 
   return createPortal(
     <div
+      ref={overlayRef}
       className={`book-flip book-flip--${direction} ${fading ? "is-fading" : ""}`}
       onClick={finish}
       onAnimationEnd={(e) => e.animationName === "book-flip-out" && finish()}

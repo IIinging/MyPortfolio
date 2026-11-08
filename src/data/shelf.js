@@ -6,7 +6,7 @@
 // To give a book to a different project, change its `project` id.
 // To add a new book: draw it, export it to /public/art/items, add a line here
 // (with a spot for it on the phone layout too).
-// spineAcross: the books lie flat, so the spine name runs across instead of up.
+// spineAcross: true for books lying flat, so the spine name runs across instead of up.
 // hidden: true takes a book off the shelf for now (not drawn, not clickable) but keeps its
 // art and its spot, ready for when there are more projects to give it.
 
@@ -93,7 +93,7 @@ export const shelfItems = [
 
   // Bottom shelf ("Next chapter" is drawn with a dashed outline — still being written)
   item("s4-b1", [2300, 972, 81, 185], [1370, 972, 81, 185], { project: "next-chapter" }),
-  item("s4-stack", [981, 966, 268, 194], [481, 966, 268, 194], { project: "reading-list", spineAcross: true }),
+  item("s4-stack", [981, 966, 268, 194], [481, 966, 268, 194], { project: "reading-list" }),
 
   // Not books
   // The lamp stands on the side table (table.webp), and the two share the nearest
