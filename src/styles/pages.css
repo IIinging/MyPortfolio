@@ -100,3 +100,136 @@
   border: 1px solid var(--line);
   border-radius: calc(10 * var(--k));
 }
+
+/* ---------- Project page as an open book ----------
+   The last frame of Inging's book animation (1000 × 924) is the background; the two
+   page areas below were measured from it (spine at 50%, pages from ~18% to ~81% down).
+   Text sizes use cqw (1% of the book's width) so the text scales with the book. */
+.book-page {
+  max-width: none;
+  padding-bottom: 16px;
+  /* cut off the frame's empty (transparent) space around the open book, so it
+     doesn't make the page scroll */
+  overflow: clip;
+}
+.book-spread {
+  /* BookFlip.jsx measures this size and spot, plays the opening animation centred
+     on it, and grows the open book to exactly this size.
+     The open book is 67.7% of the frame's width tall, so it fits the screen height
+     below the header and back link (~202px). */
+  --book-w: min(1400px, 98vw, calc((100svh - 202px) / 0.677));
+  position: relative;
+  width: var(--book-w);
+  aspect-ratio: 1000 / 924;
+  /* the frame has empty space above the open book (12.1% of its width); pull the
+     book up so it starts just under the back link */
+  margin: calc(10px - var(--book-w) * 0.121) auto 0;
+  /* and the empty space under it (12.5% of its width), so the page doesn't scroll */
+  margin-bottom: calc(var(--book-w) * -0.125);
+  container-type: inline-size;
+  pointer-events: none; /* the empty top must not cover the back link */
+  animation: book-spread-in 320ms ease-out;
+}
+/* The opening animation ends on this exact spot, so the page only needs a soft fade-in */
+@keyframes book-spread-in {
+  from {
+    opacity: 0.6;
+  }
+}
+.book-spread__art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  pointer-events: none;
+}
+:root[data-theme="night"] .book-spread__art {
+  filter: invert(1); /* white lines on dark pages, like the scene at night */
+}
+.book-spread__page {
+  position: absolute;
+  pointer-events: auto;
+  top: 18%;
+  bottom: 19%;
+  display: flex;
+  flex-direction: column;
+  gap: 1.4cqw;
+  overflow-y: auto; /* a very long story scrolls inside its page */
+  font-size: 1.55cqw;
+  line-height: 1.55;
+}
+.book-spread__page--left {
+  left: 8.5%;
+  right: 54.5%;
+}
+.book-spread__page--right {
+  left: 54%;
+  right: 8.5%;
+}
+.book-spread__page p {
+  margin: 0;
+}
+.book-spread__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 3.4cqw;
+  line-height: 1.12;
+}
+.book-spread__lead {
+  color: var(--ink-soft);
+  font-size: 1.7cqw;
+}
+.book-spread .project-card__cat {
+  font-size: 1.15cqw;
+}
+.book-spread .tag-list {
+  margin: 0;
+}
+.book-spread .tag-list li {
+  font-size: 1.3cqw;
+}
+.book-spread .link-row {
+  margin-top: auto;
+  font-size: 1.5cqw;
+}
+
+/* Phones: the spread is too small to read, so it's a normal page */
+@media (max-width: 720px) {
+  .book-spread {
+    width: auto;
+    aspect-ratio: auto;
+    margin-top: 0;
+    margin-bottom: 0;
+    container-type: normal;
+  }
+  .book-spread__art {
+    display: none;
+  }
+  .book-spread__page {
+    position: static;
+    overflow: visible;
+    gap: 14px;
+    font-size: 16px;
+  }
+  .book-spread__page--right {
+    margin-top: 18px;
+  }
+  .book-spread__title {
+    font-size: clamp(32px, 8vw, 40px);
+  }
+  .book-spread__lead {
+    font-size: 18px;
+  }
+  .book-spread .project-card__cat {
+    font-size: 11px;
+  }
+  .book-spread .tag-list li {
+    font-size: 13px;
+  }
+  .book-spread .link-row {
+    margin-top: 0;
+    font-size: 16px;
+  }
+}

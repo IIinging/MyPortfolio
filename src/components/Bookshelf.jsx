@@ -1,11 +1,13 @@
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import ShelfItem from "./ShelfItem";
+import BookFlip, { preloadBookFrames } from "./BookFlip";
 import { LAYOUTS, shelfItems, toPercent } from "../data/shelf";
 import { getProject } from "../data/projects";
 import { funFacts, FUN_FACT_IDS } from "../data/funFacts";
 import { useParallax } from "../hooks/useParallax";
 import { useMediaQuery } from "../hooks/useMediaQuery";
+import { usePrefersReducedMotion } from "../hooks/usePrefersReducedMotion";
 import { useTheme } from "../context/ThemeContext";
 import { useFunFacts } from "../context/FunFactsContext";
 
@@ -26,6 +28,15 @@ export default function Bookshelf({ filter }) {
   const [hovered, setHovered] = useState(null);
   const [selected, setSelected] = useState(null); // the book peeking on a touch screen
   const [openFact, setOpenFact] = useState(null);
+  const reducedMotion = usePrefersReducedMotion();
+
+  // The hand-drawn book animation (BookFlip): "open" before going to a book's page,
+  // "close" when coming back from one ("Back to the shelf" passes state { closing: true }).
+  const location = useLocation();
+  const [flip, setFlip] = useState(() =>
+    location.state?.closing && !reducedMotion ? { direction: "close", project: location.state.project } : null
+  );
+  useEffect(preloadBookFrames, []);
 
   // Books peek first on touch screens; the lamp and fun facts still act on the first tap.
   const peeks = (item) => touch && item.type === "book";
@@ -62,6 +73,14 @@ export default function Bookshelf({ filter }) {
     return (y + h / 2) / layout.height < 0.5;
   };
 
+  // Items in the middle of the lamp's light keep dark lines at night (see .lamp-light):
+  // their centre is inside the circle's fully lit middle (the inner 60%).
+  const isLit = (item) => {
+    const [x, y, w, h] = boxFor(item);
+    const { lampLight: light } = layout;
+    return Math.hypot(x + w / 2 - light.x, y + h / 2 - light.y) < light.r * 0.6;
+  };
+
   const labelFor = (item) => {
     if (item.type === "lamp") {
       const title = theme === "day" ? "Turn the lights off" : "Turn the lights on";
@@ -87,8 +106,20 @@ export default function Bookshelf({ filter }) {
       markFound(item.fact);
       return setOpenFact((open) => (open === item.fact ? null : item.fact));
     }
-    // state tells the page it was opened from the shelf, so it can offer a way back
-    navigate(item.to ?? `/projects/${item.project}`, { state: { from: "shelf" } });
+    if (flip) return;
+    // Play the book opening first, then go to the page (straight there if motion is reduced)
+    if (reducedMotion) return openPage(item);
+    setFlip({ direction: "open", item, project: item.project });
+  };
+
+  // state tells the page it was opened from the shelf, so it can offer a way back
+  const openPage = (item) => navigate(item.to ?? `/projects/${item.project}`, { state: { from: "shelf" } });
+
+  const flipDone = () => {
+    if (flip.direction === "open") return openPage(flip.item);
+    setFlip(null);
+    // Forget the "closing" state so a refresh doesn't replay it
+    navigate(location.pathname, { replace: true, state: null });
   };
 
   // On touch screens the first tap on a book only selects it (its tab shows an
@@ -134,6 +165,12 @@ export default function Bookshelf({ filter }) {
           alt="Inging reading a book on a couch in front of a bookshelf"
           style={toPercent(layout.front, layout)}
         />
+        <img
+          className="scene__layer scene__layer--near depth-near"
+          src="/art/table.webp"
+          alt=""
+          style={toPercent(layout.near, layout)}
+        />
 
         {shelfItems.map((item) => {
           const dimmed = isDimmed(item);
@@ -147,6 +184,7 @@ export default function Bookshelf({ filter }) {
               tabBelow={tabBelowFor(item)}
               label={labelFor(item)}
               dimmed={dimmed}
+              lit={isLit(item)}
               active={!dimmed && (isShowing(item) || (fact && openFact === item.fact))}
               peek={peeks(item)}
               noteOpen={fact && openFact === item.fact}
@@ -157,8 +195,25 @@ export default function Bookshelf({ filter }) {
           );
         })}
 
-        <div className={`night-overlay depth-back ${theme === "night" ? "is-on" : ""}`} aria-hidden="true" />
+        {/* At night the lamp lights up a circle around it: dark lines on light paper there */}
+        <div
+          className={`lamp-light depth-front ${theme === "night" ? "is-on" : ""}`}
+          style={toPercent(
+            [layout.lampLight.x - layout.lampLight.r, layout.lampLight.y - layout.lampLight.r, layout.lampLight.r * 2, layout.lampLight.r * 2],
+            layout
+          )}
+          aria-hidden="true"
+        />
+        {/* depth-front: the lamp now stands on the table in front of the couch */}
+        <div className={`night-overlay depth-front ${theme === "night" ? "is-on" : ""}`} aria-hidden="true" />
       </div>
+      {flip && (
+        <BookFlip
+          direction={flip.direction}
+          project={flip.project ? getProject(flip.project) : null}
+          onDone={flipDone}
+        />
+      )}
     </div>
   );
 }

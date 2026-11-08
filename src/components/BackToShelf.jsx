@@ -6,7 +6,8 @@ export default function BackToShelf() {
   const fromShelf = useLocation().state?.from === "shelf";
   if (!fromShelf) return null;
   return (
-    <Link to="/" className="back-link">
+    // closing: the shelf plays the book closing as you go back (BookFlip)
+    <Link to="/" state={{ closing: true }} className="back-link">
       ← Back to the shelf
     </Link>
   );

@@ -5,6 +5,7 @@ import FunFactNote from "./FunFactNote";
 // align = where its tab/note lines up: "center", or "start"/"end" near the scene's edges.
 // tabBelow = open the tab under the item instead of above it.
 // peek = touch screen: the first tap shows the tab with an Open button, the next tap opens.
+// lit = in the lamp's light, so it keeps dark lines at night.
 export default function ShelfItem({
   item,
   box,
@@ -14,6 +15,7 @@ export default function ShelfItem({
   active,
   peek,
   dimmed,
+  lit,
   noteOpen,
   note,
   onHover,
@@ -25,6 +27,7 @@ export default function ShelfItem({
     `depth-${item.depth}`,
     active && "is-active",
     dimmed && "is-dimmed",
+    lit && "is-lit",
   ]
     .filter(Boolean)
     .join(" ");
