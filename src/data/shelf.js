@@ -63,21 +63,21 @@ export const shelfItems = [
   }),
 
   // Second shelf
-  item("s2-b1", [832, 374, 107, 240], [310, 374, 107, 240], { project: "project-1" }),
-  item("s2-b2", [985, 342, 104, 271], [463, 342, 104, 271], { project: "project-2" }),
-  item("s2-b3", [1599, 390, 78, 224], [729, 390, 78, 224], { project: "project-3" }),
-  item("s2-b4", [1681, 345, 82, 271], [811, 345, 82, 271], { project: "project-4" }),
-  item("s2-b5", [1774, 353, 88, 265], [904, 353, 88, 265], { project: "project-5" }),
-  item("s2-b6", [1866, 396, 71, 219], [996, 396, 71, 219], { project: "project-6" }),
+  item("s2-b1", [832, 374, 107, 240], [310, 374, 107, 240], { project: "accounting-app" }),
+  item("s2-b2", [985, 342, 104, 271], [463, 342, 104, 271], { project: "fractals-3d" }),
+  item("s2-b3", [1599, 390, 78, 224], [729, 390, 78, 224], { project: "portfolio-site" }),
+  item("s2-b4", [1681, 345, 82, 271], [811, 345, 82, 271], { project: "teaching-assistant" }),
+  item("s2-b5", [1774, 353, 88, 265], [904, 353, 88, 265], { project: "equity-partnership" }),
+  item("s2-b6", [1866, 396, 71, 219], [996, 396, 71, 219], { project: "eis-metaverse" }),
 
-  // Third shelf (on the phone, "Next chapter" leans on the course-project book)
+  // Third shelf (on the phone, "Next chapter" leans on the Awards book)
   item("s3-b1", [424, 654, 64, 237], [62, 654, 64, 237], { project: "skills" }),
   item("s3-b2", [488, 698, 109, 193], [140, 698, 109, 193], { project: "next-chapter" }),
-  item("s3-b3", [1119, 674, 84, 219], [249, 674, 84, 219], { project: "award" }),
-  item("s3-b4", [1207, 703, 78, 190], [337, 703, 78, 190], { project: "hackathon" }),
-  item("s3-b5", [1301, 640, 81, 254], [431, 640, 81, 254], { project: "club" }),
-  item("s3-b6", [1397, 662, 81, 232], [527, 662, 81, 232], { project: "course-project" }),
-  item("s3-b7", [1490, 665, 79, 227], [620, 665, 79, 227], { project: "certification" }),
+  item("s3-b3", [1119, 674, 84, 219], [249, 674, 84, 219], { project: "awards" }),
+  item("s3-b4", [1207, 703, 78, 190], [337, 703, 78, 190], { project: "nasa-space-apps" }),
+  item("s3-b5", [1301, 640, 81, 254], [431, 640, 81, 254], { project: "school-leadership" }),
+  item("s3-b6", [1397, 662, 81, 232], [527, 662, 81, 232], { project: "ib-diploma" }),
+  item("s3-b7", [1490, 665, 79, 227], [620, 665, 79, 227], { project: "blood-drive" }),
 
   // Bottom shelf
   item("s4-b1", [2290, 936, 96, 228], [1360, 936, 96, 228], {

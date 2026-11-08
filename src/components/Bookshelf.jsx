@@ -41,20 +41,26 @@ export default function Bookshelf({ filter }) {
   };
 
   // Tabs and notes near the scene's edges line up with that edge instead of
-  // centring on the item, so they aren't cut off. On a phone a tab is about
-  // two-thirds as wide as the scene, so the edge zones are wider there.
+  // centring on the item, so they aren't cut off. On a phone a tab (up to 200px)
+  // is over half as wide as the scene, so the edge zones are wider there.
   const alignFor = (item) => {
     const [x, , w] = boxFor(item);
     const centre = (x + w / 2) / layout.width;
-    const edge = compact ? 1 / 3 : 1 / 4;
+    const edge = compact ? 0.31 : 0.25;
     if (centre < edge) return "start";
     if (centre > 1 - edge) return "end";
     return "center";
   };
 
-  // Tabs open above an item, except where there's no room above it: the top shelf
-  // (tabBelow in shelf.js), and on the phone layout the top two shelves.
-  const tabBelowFor = (item) => item.tabBelow || (compact && boxFor(item)[1] / layout.height < 0.3);
+  // Tabs open above an item, except where there's no room above it: the top two
+  // shelves (the top three on the phone layout, where tabs are relatively taller).
+  const tabBelowFor = (item) => item.tabBelow || boxFor(item)[1] / layout.height < (compact ? 0.5 : 0.3);
+
+  // Fun-fact notes can be tall, so they open on whichever side of the item has more room.
+  const noteBelowFor = (item) => {
+    const [, y, , h] = boxFor(item);
+    return (y + h / 2) / layout.height < 0.5;
+  };
 
   const labelFor = (item) => {
     if (item.type === "lamp") {
@@ -144,7 +150,7 @@ export default function Bookshelf({ filter }) {
               active={!dimmed && (isShowing(item) || (fact && openFact === item.fact))}
               peek={peeks(item)}
               noteOpen={fact && openFact === item.fact}
-              note={fact && { ...fact, total: FUN_FACT_IDS.length }}
+              note={fact && { ...fact, total: FUN_FACT_IDS.length, below: noteBelowFor(item) }}
               onHover={setHovered}
               onActivate={() => tap(item)}
             />

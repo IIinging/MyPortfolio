@@ -8,7 +8,7 @@ export default function ProjectPage() {
   const project = getProject(id);
   if (!project) return <NotFound />;
 
-  const { github, demo } = project.links;
+  const { github, demo, paper } = project.links;
 
   return (
     <main className="page page--narrow">
@@ -28,10 +28,11 @@ export default function ProjectPage() {
       {project.body.map((para, i) => (
         <p key={i}>{para}</p>
       ))}
-      {(github || demo) && (
+      {(github || demo || paper) && (
         <p className="link-row">
           {github && <a href={github}>Code on GitHub</a>}
           {demo && <a href={demo}>Live demo</a>}
+          {paper && <a href={paper}>Read the paper</a>}
         </p>
       )}
     </main>

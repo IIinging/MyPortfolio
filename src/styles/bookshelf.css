@@ -186,7 +186,9 @@ body:has(.home) .site-header {
   background: #ffffff;
   border: calc(2 * var(--k)) solid var(--ring);
   border-radius: calc(8 * var(--k));
-  white-space: nowrap;
+  /* Short titles stay on one line; long ones wrap instead of running off the scene */
+  width: max-content;
+  max-width: calc(240 * var(--k));
   text-align: left;
   box-shadow: 0 6px 18px rgba(30, 35, 41, 0.18);
   pointer-events: none;
@@ -194,6 +196,10 @@ body:has(.home) .site-header {
 .book-tab--below {
   bottom: auto;
   top: calc(100% + 12 * var(--k));
+}
+/* Phone layout: narrower tabs so they fit the narrow scene (see alignFor) */
+.scene--compact .book-tab {
+  max-width: calc(200 * var(--k));
 }
 /* Near the scene's edges, line up with the edge instead of centring (see alignFor) */
 .book-tab--start {
@@ -215,6 +221,7 @@ body:has(.home) .site-header {
 .book-tab__title {
   font-family: var(--font-display);
   font-size: calc(18 * var(--k));
+  line-height: 1.2;
   color: #1e2329;
 }
 .book-tab__cta {
@@ -268,6 +275,10 @@ body:has(.home) .site-header {
   width: calc(230 * var(--k));
   padding: calc(14 * var(--k)) calc(16 * var(--k));
 }
+.fun-note--below {
+  bottom: auto;
+  top: calc(100% + 14 * var(--k));
+}
 .fun-note--start {
   left: 0;
   transform: rotate(-2deg);
@@ -316,6 +327,18 @@ body:has(.home) .site-header {
 }
 .fun-counter__dot.is-found {
   background: var(--fun);
+}
+/* All found: the counter becomes a button that reopens the reward note */
+.fun-counter--done {
+  cursor: pointer;
+  border-color: var(--fun);
+}
+.fun-counter--done .fun-counter__label {
+  font-weight: 600;
+  color: #8a4a08;
+}
+.fun-counter--done:hover {
+  background: var(--note);
 }
 
 .reward {
@@ -387,7 +410,12 @@ body:has(.home) .site-header {
     font-size: 15px;
   }
   .fun-note {
-    width: 180px;
+    width: 240px;
+    padding: 10px 14px;
+  }
+  .fun-note__text {
+    font-size: 18px;
+    line-height: 1.05;
   }
 }
 
@@ -501,6 +529,18 @@ body:has(.home) .site-header {
   }
   .home__controls .fun-counter__label {
     color: #5b636d;
+  }
+  /* All found: a "View reward" tab with a gift icon */
+  .home__controls .fun-counter--done {
+    border-left-color: rgba(30, 35, 41, 0.1);
+    border-radius: 0 24px 24px 0;
+    font: 600 10.5px var(--font-body);
+  }
+  .home__controls .fun-counter--done:hover {
+    background: transparent;
+  }
+  .home__controls .fun-counter--done .fun-counter__label {
+    color: #8a4a08;
   }
   .home__controls .fun-counter__found,
   .home__controls .fun-counter__dots {

@@ -1,8 +1,11 @@
 // The three hidden fun facts. Replace the [bracketed] text with your own.
 export const funFacts = {
-  globe: { number: 1, text: "[Fun fact: a place you’ve lived or want to visit]" },
-  yarn: { number: 2, text: "[Fun fact: what you’re knitting or crafting]" },
-  pillow: { number: 3, text: "[Fun fact: your favourite way to unwind]" },
+  globe: {
+    number: 1,
+    text: "I’ve been to 12 countries around the world! Thailand, Vietnam, Singapore, Malaysia, Hong Kong, Taiwan, Japan, South Korea, Canada, the US, England and Scotland — and more is coming...",
+  },
+  yarn: { number: 2, text: "I crochet! This yarn is probably about to become something." },
+  pillow: { number: 3, text: "I love sleepies and nappies." },
 };
 
 export const FUN_FACT_IDS = Object.keys(funFacts);

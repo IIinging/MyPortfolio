@@ -69,26 +69,35 @@ art-source/                   gitignored; raw Procreate exports go here
     small `patch` copying a plain stretch of shelf over the bottom-shelf gap the couch used to hide.
     Mocked up first on the "Phone bookshelf options" design canvas (frame 5b).
   - Adding a book means giving it a spot in both layouts, without overlapping anything.
-- Tabs/notes near the scene's left/right edge (outer quarter; outer third on the phone layout) align to that
-  edge instead of centring (alignFor in Bookshelf.jsx).
+- Tabs: max 240px wide (200px on the phone layout), long titles wrap. Near the scene's left/right edge (outer 25%;
+  outer 31% on the phone) they align to that edge instead of centring (alignFor). They open below the item on the
+  top two shelves (top three on the phone), above elsewhere (tabBelowFor) — so none get cut off.
 - Bookshelf.jsx sets CSS vars --bx/--by (back) and --fx/--fy (front) from mouse position;
   `.depth-back` / `.depth-front` read them. Active books lift 6px; eggs/lamp tilt -4deg.
 - z-order: back img 1 · back items 10 · front img 20 · front items 25 · night overlay 35 · active item 40 · controls 60 · reward 70.
 - Book tabs open above, except top-shelf books (`tabBelow: true`) so they don't clip.
 
 ## Current shelf assignments
-Top: s1-b1 SpryPoint co-op · s1-b2 UNB degree · s1-b3 Résumé (/resume page)
-2nd: s2-b1..s2-b6 Projects 1–6
-3rd: s3-b1 Skills · s3-b2 Next chapter (leaning) · s3-b3 Award · s3-b4 Hackathon · s3-b5 Club/volunteering ·
-     s3-b6 Course project · s3-b7 Certification
-Bottom: s4-b1 Contact (→ /about#contact) · s4-stack Reading list
-Groups: projects = Projects 1–6 + course project · experience = SpryPoint, hackathon, club ·
-        education = UNB, award, certification · other (only under "All") = résumé, skills, next chapter, contact, reading list
+Content comes from Inging's résumés (current one copied to public/resume.pdf). Entry ids = page addresses.
+Top: s1-b1 sprypoint (SpryPoint co-op) · s1-b2 unb · s1-b3 Résumé (/resume page)
+2nd: s2-b1 accounting-app · s2-b2 fractals-3d · s2-b3 portfolio-site · s2-b4 teaching-assistant ·
+     s2-b5 equity-partnership · s2-b6 eis-metaverse
+3rd: s3-b1 skills · s3-b2 next-chapter (leaning) · s3-b3 awards · s3-b4 nasa-space-apps · s3-b5 school-leadership ·
+     s3-b6 ib-diploma · s3-b7 blood-drive
+Bottom: s4-b1 Contact (→ /about#contact) · s4-stack reading-list
+Groups: projects = accounting-app, fractals-3d, portfolio-site · experience = sprypoint, teaching-assistant, nasa-space-apps,
+        equity-partnership, eis-metaverse, school-leadership, blood-drive · education = unb, awards, ib-diploma ·
+        other (only under "All") = résumé, skills, next chapter, contact, reading list
+Phone number from the résumés is deliberately NOT on the site.
 
 ## TODO (needs Inging's input)
-- Replace every [bracketed] placeholder in src/data/projects.js, src/data/funFacts.js, src/pages/About.jsx
-  (real project names/descriptions/tech/links, SpryPoint role, grad year, 3 fun facts, reward, email/LinkedIn/GitHub).
-- Add public/resume.pdf and a favicon.
+- Remaining [bracketed] placeholders: reading list,
+  next-chapter goals, About intro sentence, the fun-fact reward text (src/data/funFacts.js).
+- Fun facts are filled in (globe = places visited, yarn = crochet, pillow = naps). Notes open on whichever side
+  of the item has more room (noteBelowFor); phone notes are 240px wide.
+- Once all 3 are found, the fun-fact counter turns into a "View reward" button (gift icon in the phone bar)
+  that reopens the reward note (openReward in FunFactsContext).
+- Add a favicon.
 - Nothing has been committed yet — review and make the first commit.
 - Mobile: phones use the compact layout. The filter + fun-fact counter become a floating frosted-glass tab bar
   fixed at the bottom (icon over label, count as a badge) — "Floating tab bar" in bookshelf.css, ≤720px wide.
@@ -98,12 +107,16 @@ Groups: projects = Projects 1–6 + course project · experience = SpryPoint, ha
   Project pages say "Back to the list" when opened from /projects, otherwise "Back to the shelf".
 - Tap-to-peek on touch screens (`(hover: none)`): the first tap on a book selects it (`selected` in Bookshelf.jsx)
   and its tab shows an "Open" button; tapping the book or its tab again opens it; tapping empty scene clears it.
-  The lamp and fun facts still act on the first tap. Idle parallax drift is off on touch screens, and on the
-  phone layout tabs for the top two shelves open below the book (tabBelowFor) so they aren't cut off. The tab is inside the book's <button>, so it's never a
+  The lamp and fun facts still act on the first tap. Idle parallax drift is off on touch screens. The tab is inside the book's <button>, so it's never a
   button inside a button.
 
 ## Ideas discussed but not built
-- Clicking a book opens it as an overlay with flippable pages (instead of navigating) — good React practice.
+- Book-opening animation, hand-drawn by Inging in Procreate (a code-only version was tried and rejected as not
+  smooth/realistic, then removed). Plan: code slides the book off the shelf; her frames play the cover opening.
+  Spec given to her: one shared animation for all books, ~10–16 frames at 12 fps, 1200×1600 px canvas (3:4),
+  closed book ~70% of canvas height, blank area on the cover for a code-placed title, black line art with
+  solid white fills, one frame per layer (Animation Assist), exported as transparent PNGs frame-01.png… into
+  art-source/animation/. Then convert to WebP and build playback around the frames.
 - Scroll story: zoom into the shelf, books open into project pages as you scroll (GSAP ScrollTrigger).
 - Small looping motion done in code only (Inging doesn't want to draw animation frames).
 - Optional headshot on About page (drawing is used on the home page instead of a photo).

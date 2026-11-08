@@ -22,6 +22,7 @@ export function FunFactsProvider({ children }) {
     total: FUN_FACT_IDS.length,
     markFound,
     showReward,
+    openReward: () => setShowReward(true),
     closeReward: () => setShowReward(false),
   };
 
