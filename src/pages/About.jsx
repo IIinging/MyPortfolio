@@ -7,12 +7,12 @@ export default function About() {
       <h1 className="page__title">About me</h1>
       <p className="lead">
         I’m Inging (Thanyaphon), a Computer Science student at the University of New Brunswick and a
-        Software Developer co-op at SpryPoint.
+        Software Developer co-⁠op at SpryPoint.
       </p>
       <p>
         At SpryPoint I work on a Java and JavaScript SaaS platform for utility clients, and before that I
         was a teaching assistant for UNB’s foundation CS courses. I went to high school in Bangkok, where I
-        earned the IB Bilingual Diploma — I speak English and Thai, and a little Chinese.
+        earned the IB Bilingual Diploma. I speak English and Thai, and a little Chinese.
       </p>
       <p>[A few sentences about what you like building and what you’re looking for next.]</p>
 

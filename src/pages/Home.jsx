@@ -10,7 +10,7 @@ export default function Home() {
 
   return (
     <main className="home">
-      <h1 className="visually-hidden">Inging Limmanee — portfolio</h1>
+      <h1 className="visually-hidden">Inging Limmanee, portfolio</h1>
       <div className="home__scene-wrap">
         <Bookshelf filter={filter} />
         <div className="home__controls">

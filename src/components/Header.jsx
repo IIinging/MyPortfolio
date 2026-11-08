@@ -8,13 +8,12 @@ export default function Header() {
     <header className="site-header">
       <Link to="/" className="site-header__name">
         <span className="site-header__title">Inging Limmanee</span>
-        <span className="site-header__sub">Computer Science @ UNB · Co-op at SpryPoint</span>
+        <span className="site-header__sub">Computer Science @ UNB · Co-⁠op at SpryPoint</span>
       </Link>
       <nav className="site-header__nav" aria-label="Main">
         <NavLink to="/about">About</NavLink>
         <NavLink to="/resume">Resume</NavLink>
-        {/* Plain Link: NavLink ignores the #hash, so it would mark About and Contact both as current */}
-        <Link to="/about#contact">Contact</Link>
+        {/* No separate Contact link: the contact details are at the bottom of About */}
         {onListPage ? (
           <Link to="/" className="pill-link">
             View bookshelf

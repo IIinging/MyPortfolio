@@ -1,8 +1,10 @@
+import { Link } from "react-router-dom";
+
 // The writing on a project's open book: title side on the left page, the story on
 // the right. Used by the project page and by the opening animation (BookFlip), so
 // the text that appears as the book opens is exactly the text on the page.
 export default function BookPages({ project, headingLevel: Heading = "h1" }) {
-  const { github, demo, paper } = project.links;
+  const { github, demo, paper, contact } = project.links;
 
   return (
     <>
@@ -17,19 +19,29 @@ export default function BookPages({ project, headingLevel: Heading = "h1" }) {
             ))}
           </ul>
         )}
-        {(github || demo || paper) && (
+        {(github || demo || paper || contact) && (
           <p className="link-row">
             {github && <a href={github}>Code on GitHub</a>}
             {demo && <a href={demo}>Live demo</a>}
             {paper && <a href={paper}>Read the paper</a>}
+            {contact && <Link to="/about#contact">Let’s talk</Link>}
           </p>
         )}
       </div>
 
       <div className="book-spread__page book-spread__page--right">
-        {project.body.map((para, i) => (
-          <p key={i}>{para}</p>
-        ))}
+        {/* A paragraph is plain text, or { text, link: { href, label } } with its own link */}
+        {project.body.map((para, i) =>
+          typeof para === "string" ? (
+            <p key={i}>{para}</p>
+          ) : (
+            <p key={i}>
+              {para.text}
+              <br />
+              <a href={para.link.href}>{para.link.label}</a>
+            </p>
+          )
+        )}
       </div>
     </>
   );

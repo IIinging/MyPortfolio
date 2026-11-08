@@ -203,6 +203,34 @@ body:has(.home) .site-header {
 .shelf-item--funFact.is-active.depth-front {
   transform: translate(var(--fx, 0), var(--fy, 0)) rotate(-4deg);
 }
+/* Book spine names (spine in projects.js), in the handwriting font so they look written
+   on. Sized from the book itself (container units), so they scale with the scene. Every
+   spine uses the same size for its width; a long name wraps onto a second line. */
+.spine {
+  position: absolute;
+  inset: 0;
+  container-type: size;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+.spine__text {
+  writing-mode: vertical-rl; /* reads top to bottom, like English book spines */
+  font-family: var(--font-hand);
+  font-weight: 700;
+  font-size: 38cqw;
+  line-height: 1;
+  max-height: 86cqh;
+  text-align: center;
+  color: var(--ink);
+}
+.spine--across .spine__text {
+  writing-mode: horizontal-tb;
+  font-size: min(18cqh, calc(170cqw / var(--chars)));
+  max-height: none;
+  white-space: nowrap;
+}
+
 .shelf-item.is-dimmed {
   opacity: 0.18;
   pointer-events: none;

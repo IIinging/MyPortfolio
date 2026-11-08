@@ -91,7 +91,7 @@ export default function Bookshelf({ filter }) {
     }
     if (item.label) return { ...item.label, aria: `${item.label.category}: ${item.label.title}` };
     const p = getProject(item.project);
-    return { category: p.category, title: p.title, cta: "Click to open", aria: `${p.category}: ${p.title}` };
+    return { category: p.category, title: p.title, spine: p.spine, cta: "Click to open", aria: `${p.category}: ${p.title}` };
   };
 
   const isDimmed = (item) => {
@@ -172,7 +172,7 @@ export default function Bookshelf({ filter }) {
           style={toPercent(layout.near, layout)}
         />
 
-        {shelfItems.map((item) => {
+        {shelfItems.filter((item) => !item.hidden).map((item) => {
           const dimmed = isDimmed(item);
           const fact = item.type === "funFact" ? funFacts[item.fact] : null;
           return (

@@ -39,7 +39,7 @@ export default function Resume() {
           </p>
           <object className="resume-frame" data={PDF} type="application/pdf" aria-label="Résumé (PDF)">
             <p>
-              Your browser can’t show the PDF here — <a href={PDF}>download it instead</a>.
+              Your browser can’t show the PDF here. <a href={PDF}>Download it instead</a>.
             </p>
           </object>
         </>

@@ -47,6 +47,14 @@ export default function ShelfItem({
       onClick={onActivate}
     >
       <img src={item.src} alt="" draggable="false" />
+      {/* The book's short name, written up its spine (the button's aria-label already names it) */}
+      {label.spine && (
+        <span className={`spine ${item.spineAcross ? "spine--across" : ""}`} aria-hidden="true">
+          <span className="spine__text" style={{ "--chars": label.spine.length }}>
+            {label.spine}
+          </span>
+        </span>
+      )}
       {active && item.type !== "funFact" && (
         <BookTab
           category={label.category}

@@ -26,7 +26,10 @@ npm run dev     # http://localhost:5173
 npm run build
 
 ## Features (all implemented)
-1. **Interactive bookshelf** — 18 clickable books/stack, hover tab, outline via CSS drop-shadow on transparent cut-outs.
+1. **Interactive bookshelf** — 16 clickable books/stack (plus spare drawn books kept hidden for later), hover tab, outline via CSS drop-shadow on transparent cut-outs.
+   Each book has its short name written up its spine in the handwriting font (`spine` in projects.js, .spine in
+   bookshelf.css; the flat reading-list stack has it across, `spineAcross` in shelf.js;
+   Next chapter is left blank on purpose).
 2. **3D parallax** — three depth layers (back = shelves/books/decor, front = couch + Inging, near = side table + lamp).
    Mouse moves layers different amounts + slight rotateX/rotateY tilt on the stage. Idle drift when the mouse isn't over the scene.
    Fully disabled under `prefers-reduced-motion`.
@@ -82,15 +85,17 @@ art-source/                   gitignored; raw Procreate exports go here
 
 ## Current shelf assignments
 Content comes from Inging's résumés (current one copied to public/resume.pdf). Entry ids = page addresses.
-Top: s1-b1 sprypoint (SpryPoint co-op) · s1-b2 unb · s1-b3 Résumé (/resume page)
-2nd: s2-b1 accounting-app · s2-b2 fractals-3d · s2-b3 portfolio-site · s2-b4 teaching-assistant ·
-     s2-b5 equity-partnership · s2-b6 eis-metaverse
-3rd: s3-b1 skills · s3-b2 Contact (leaning, → /about#contact) · s3-b3 awards · s3-b4 nasa-space-apps · s3-b5 school-leadership ·
-     s3-b6 ib-diploma · s3-b7 blood-drive
+Top (education, together): s1-b1 unb · s1-b2 awards · s1-b3 ib-diploma
+2nd: s2-b1 teaching-assistant · s2-b2 sprypoint (SpryPoint co-op) · s2-b3 portfolio-site · s2-b4 accounting-app ·
+     s2-b5 fractals-3d · s2-b6 certifications (licences & certificates)
+3rd: s3-b3 equity-partnership · s3-b4 nasa-space-apps · s3-b5 school-leadership · s3-b6 eis-metaverse · s3-b7 blood-drive
+     Hidden for now (`hidden: true` in shelf.js; art and spots kept for future projects): s3-b1 skills,
+     s3-b2 Contact (the leaning book). The contact details are at the bottom of About (no Contact link in the header);
+     Skills is still on the list page.
 Bottom: s4-b1 next-chapter (drawn with a dashed outline) · s4-stack reading-list
 Groups: projects = accounting-app, fractals-3d, portfolio-site · experience = sprypoint, teaching-assistant, nasa-space-apps,
         equity-partnership, eis-metaverse, school-leadership, blood-drive · education = unb, awards, ib-diploma ·
-        other (only under "All") = résumé, skills, next chapter, contact, reading list
+        other (only under "All") = certifications, skills, next chapter, contact, reading list
 Phone number from the résumés is deliberately NOT on the site.
 
 ## TODO (needs Inging's input)
@@ -98,7 +103,6 @@ Phone number from the résumés is deliberately NOT on the site.
   - fun-fact reward text (src/data/funFacts.js)
   - About intro sentence (src/pages/About.jsx)
   - reading list summary + books (`reading-list` in src/data/projects.js)
-  - Next chapter goals (`next-chapter` in src/data/projects.js)
 - The favicon is the yarn ball for now (public/favicon-16.png, favicon-32.png, apple-touch-icon.png, linked in
   index.html) — swap it for something else if Inging draws one.
 
@@ -148,6 +152,18 @@ Phone number from the résumés is deliberately NOT on the site.
 ## Preferences
 - Keep it plain JavaScript; React for practice, but don't add heavy libraries (no Redux, no backend).
 - Keep accessibility: real <button>s, aria labels, keyboard focus, reduced-motion support.
+
+## Writing (Inging's rule)
+No hyphens or dashes anywhere in the website's text (except "Co-op"): no "-", "–" or "—" in anything a visitor can see or hear
+(page text, titles, the tab title and meta description, tab labels, fun facts, aria-labels, alt text).
+- Joined words get rewritten or split: "end-to-end" → "from start to finish", "runner-up" → "runner up",
+  "front-end" → "front end", "one-on-one" → "individual".
+- Ranges use "to": "May to December 2023", "September 2026 to present"; school years use a slash: "2024/25".
+- An em dash becomes a comma, colon, full stop or brackets, whichever reads best.
+- The one exception: "Co-op" / "co-op" keeps its hyphen. Write it with an invisible word joiner after the hyphen
+  ("Co-\u2060op" in JS) so the browser never breaks the line between "Co-" and "op".
+- Code is fine (class names, URLs, ids, CSS); this is only about the words on the site. public/resume.pdf is
+  Inging's own file and isn't edited.
 
 ## Checking UI changes
 After any change that affects what the site looks like or how it behaves, check it interactively in the
