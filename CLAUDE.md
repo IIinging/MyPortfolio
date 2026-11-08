@@ -18,7 +18,8 @@ in front of a wall of bookshelves. Each book = a project / experience / achievem
 
 ## Stack
 React 18 + Vite 5 + react-router-dom 6, plain JS/JSX, plain CSS (no Tailwind). No backend.
-Deploy target: Netlify or Vercel (`public/_redirects` handles SPA routing on Netlify).
+Deployed on **Vercel**. `vercel.json` rewrites every address to index.html, so reloading or sharing a page like
+/projects/sprypoint works (without it Vercel shows its own 404). `public/_redirects` does the same on Netlify.
 
 ## Run
 npm install
@@ -114,6 +115,8 @@ Phone number from the résumés is deliberately NOT on the site.
   The animation plays centred on where the page draws the book (measured with a hidden copy of the page layout),
   so the open book only grows, never slides. The book's writing (components/BookPages.jsx, shared with ProjectPage)
   fades in from frame 9 and fades out as frame 10 shows when closing.
+  The frames are decoded in the background as soon as the shelf shows (preloadBookFrames), and BookFlip waits
+  (max 800ms) until they are, so the first animation after a fresh load doesn't stutter or flash blank frames.
   Click skips; off under prefers-reduced-motion. Change FRAME_COUNT in BookFlip.jsx if the frame count changes.
 - Project pages are that open book: the last frame is the background (.book-spread in pages.css), title/summary/
   tech/links on the left page, the story on the right (page areas measured from the frame). Below 720px it's a plain page.

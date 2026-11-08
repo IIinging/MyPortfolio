@@ -12,15 +12,24 @@ export const BOOK_FRAMES = Array.from(
   (_, i) => `/art/book/frame-${String(i + 1).padStart(2, "0")}.webp`
 );
 
-// Load the frames ahead of time so the animation never waits on the network.
-let preloaded = false;
+// Load and decode the frames ahead of time (the shelf calls this as soon as it shows).
+// Downloading isn't enough: a browser only decodes a picture the first time it's drawn,
+// so on a fresh visit the first animation would stutter and flash blank frames.
+// The decoded images are kept here so the browser keeps them ready.
+let framesReady = null;
+const decodedFrames = [];
 export function preloadBookFrames() {
-  if (preloaded) return;
-  preloaded = true;
-  BOOK_FRAMES.forEach((src) => {
-    const img = new Image();
-    img.src = src;
-  });
+  if (!framesReady) {
+    framesReady = Promise.all(
+      BOOK_FRAMES.map((src) => {
+        const img = new Image();
+        img.src = src;
+        decodedFrames.push(img);
+        return img.decode().catch(() => {});
+      })
+    );
+  }
+  return framesReady;
 }
 
 // Put straight into <body> with a portal: the scene's `perspective` would otherwise
@@ -36,6 +45,9 @@ export default function BookFlip({ direction, project, onDone }) {
   const order = direction === "open" ? [...BOOK_FRAMES.keys()] : [...BOOK_FRAMES.keys()].reverse();
   const [step, setStep] = useState(0);
   const [fading, setFading] = useState(false);
+  // Don't start until every frame (these very <img>s too) is decoded, so even the first
+  // animation after a fresh load is smooth. Never wait more than 800ms, though.
+  const [ready, setReady] = useState(false);
   const doneRef = useRef(false);
   const framesRef = useRef(null);
   const overlayRef = useRef(null);
@@ -96,8 +108,21 @@ export default function BookFlip({ direction, project, onDone }) {
     }).finished.then(finish, finish);
   };
 
-  // Step through the frames at 18 per second. The last frame stays up for one extra tick.
   useEffect(() => {
+    let cancelled = false;
+    const start = () => !cancelled && setReady(true);
+    const imgs = [...framesRef.current.querySelectorAll("img")];
+    Promise.all([preloadBookFrames(), ...imgs.map((img) => img.decode().catch(() => {}))]).then(start);
+    const timeout = setTimeout(start, 800);
+    return () => {
+      cancelled = true;
+      clearTimeout(timeout);
+    };
+  }, []);
+
+  // Step through the frames at FPS per second. The last frame stays up for one extra tick.
+  useEffect(() => {
+    if (!ready) return;
     if (step >= order.length) {
       if (direction === "open") zoomIntoBook();
       else setFading(true); // closing: fade the overlay out to show the shelf
@@ -106,7 +131,7 @@ export default function BookFlip({ direction, project, onDone }) {
     const id = setTimeout(() => setStep((s) => s + 1), 1000 / FPS);
     return () => clearTimeout(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [step]);
+  }, [step, ready]);
 
   const shown = order[Math.min(step, order.length - 1)];
 
@@ -120,7 +145,7 @@ export default function BookFlip({ direction, project, onDone }) {
     >
       {/* All frames are in the page at once; only the current one is visible, so
           switching frames is instant. */}
-      <div className="book-flip__frames" ref={framesRef}>
+      <div className={`book-flip__frames ${ready ? "" : "is-loading"}`} ref={framesRef}>
         {BOOK_FRAMES.map((src, i) => (
           <img key={src} src={src} alt="" className={i === shown ? "is-shown" : ""} />
         ))}

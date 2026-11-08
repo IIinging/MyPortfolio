@@ -728,6 +728,11 @@ body:has(.home) .site-header {
 .book-flip__frames img.is-shown {
   visibility: visible;
 }
+/* Until the frames are decoded (only on a fresh visit), show none of them rather than a
+   half-drawn one */
+.book-flip__frames.is-loading img.is-shown {
+  visibility: hidden;
+}
 /* The book's writing (BookPages), laid over the frames exactly like on the project
    page (.book-spread in pages.css), fading in as the pages flatten out */
 .book-flip .book-spread {

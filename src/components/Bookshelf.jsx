@@ -44,7 +44,9 @@ export default function Bookshelf({ filter }) {
     setSeenKey(location.key);
     if (closingFlip()) setFlip(closingFlip());
   }
-  useEffect(preloadBookFrames, []);
+  useEffect(() => {
+    preloadBookFrames(); // start decoding the book frames now, before any book is clicked
+  }, []);
 
   // An open fun-fact note closes on a click anywhere outside it (or Esc). Clicking a fun
   // fact itself is left to activate(): the same one toggles, another one switches.
