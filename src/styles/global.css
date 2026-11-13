@@ -61,6 +61,8 @@ img {
 
 button {
   font: inherit;
+  appearance: none;
+  -webkit-appearance: none;
 }
 
 :focus-visible {

@@ -85,6 +85,9 @@ body:has(.home) .site-header {
   width: 100%;
   aspect-ratio: 2880 / 1800;
   overflow: hidden;
+  /* clip-path clips 3D-transformed children on iOS Safari, where overflow: hidden alone doesn't */
+  -webkit-clip-path: inset(0 round 8px);
+  clip-path: inset(0 round 8px);
   perspective: 1400px;
   background: #ffffff;
   border-radius: 8px;
@@ -716,6 +719,9 @@ body:has(.home) .site-header {
   /* frames are 1000 × 924 */
   width: min(86vw, calc(78vh * 1000 / 924));
   aspect-ratio: 1000 / 924;
+  /* GPU layer so frame switches composite without a full repaint (critical on mobile) */
+  transform: translateZ(0);
+  -webkit-transform: translateZ(0);
 }
 .book-flip__frames img {
   position: absolute;
@@ -723,15 +729,16 @@ body:has(.home) .site-header {
   width: 100%;
   height: 100%;
   max-width: none;
-  visibility: hidden;
+  /* opacity is GPU-composited; visibility triggers a repaint on each frame change */
+  opacity: 0;
 }
 .book-flip__frames img.is-shown {
-  visibility: visible;
+  opacity: 1;
 }
 /* Until the frames are decoded (only on a fresh visit), show none of them rather than a
    half-drawn one */
 .book-flip__frames.is-loading img.is-shown {
-  visibility: hidden;
+  opacity: 0;
 }
 /* The book's writing (BookPages), laid over the frames exactly like on the project
    page (.book-spread in pages.css), fading in as the pages flatten out */

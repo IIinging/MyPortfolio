@@ -121,6 +121,8 @@ export default function BookFlip({ direction, project, onDone }) {
   }, []);
 
   // Step through the frames at FPS per second. The last frame stays up for one extra tick.
+  // rAF + timestamp is more reliable than setTimeout on mobile: it stays in sync with the
+  // paint cycle and doesn't queue up delayed callbacks that fire in a rapid burst.
   useEffect(() => {
     if (!ready) return;
     if (step >= order.length) {
@@ -128,8 +130,17 @@ export default function BookFlip({ direction, project, onDone }) {
       else setFading(true); // closing: fade the overlay out to show the shelf
       return;
     }
-    const id = setTimeout(() => setStep((s) => s + 1), 1000 / FPS);
-    return () => clearTimeout(id);
+    let rafId;
+    const start = performance.now();
+    const tick = (now) => {
+      if (now - start >= 1000 / FPS) {
+        setStep((s) => s + 1);
+      } else {
+        rafId = requestAnimationFrame(tick);
+      }
+    };
+    rafId = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(rafId);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [step, ready]);
 
