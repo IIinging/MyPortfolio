@@ -207,7 +207,13 @@ body:has(.book-page--over) .site-header {
 .book-spread__page p {
   margin: 0;
 }
-.book-spread__title {
+.book-bullets {
+  margin: 0;
+  padding-left: 1.2em;
+  display: flex;
+  flex-direction: column;
+  gap: 1.4cqw;
+}.book-spread__title {
   margin: 0;
   font-family: var(--font-display);
   font-weight: 400;
@@ -252,6 +258,9 @@ body:has(.book-page--over) .site-header {
   }
   .book-spread__page--right {
     margin-top: 18px;
+  }
+  .book-bullets {
+    gap: 14px;
   }
   .book-spread__title {
     font-size: clamp(32px, 8vw, 40px);

@@ -9,7 +9,7 @@
 // Leave it out for a blank spine (like Next chapter and the reading list).
 // links: any of { github, demo, paper, contact }; each shows as a link at the bottom of the page.
 // contact: true adds a "Let’s talk" link to the contact section of the About page.
-// body: paragraphs. A paragraph can also be { text, link: { href, label } } to end it with its own link.
+// body: bullet points, one per entry. An entry can also be { text, link: { href, label } } to end it with its own link.
 //
 // Anything in [brackets] is a placeholder: replace it with your own content.
 // No hyphens or dashes anywhere in the text, except "Co-op" (see "Writing" in CLAUDE.md).
@@ -178,7 +178,7 @@ export const projects = [
     links: {},
     body: [
       "Relevant courses: Java programming, C programming, Data Structures and Algorithms, Databases, and Calculus I, II and III.",
-      "Dean’s List, and recipient of the Edwin Jacob Special University Scholarship.",
+      "Dean’s List (2024/25 and 2025/26), and recipient of the Edwin Jacob Special University Scholarship.",
     ],
   },
   {
@@ -187,11 +187,14 @@ export const projects = [
     spine: "Awards",
     category: "Awards",
     group: "education",
-    summary: "Dean’s List and four scholarships at UNB",
+    summary: "Dean’s List twice and three scholarships at UNB",
     tech: [],
     links: {},
     body: [
-      "Dean’s List (2024/25) · UNB Scholarship for Academic Excellence (2024/25) · Edwin Jacob Special University Scholarship (2025/26) · Dr. Jane Fritz Scholarship (2025/26).",
+      "Dean’s List (2024/25 and 2025/26)",
+      "UNB Scholarship for Academic Excellence (2024/25)",
+      "Dr. Jane Fritz Scholarship (2025/26)",
+      "Edwin Jacob Special University Scholarship (2026/27)",
       "Before UNB: UKMT (UK Mathematics Trust) Best in School award, plus gold and silver medals.",
     ],
   },
@@ -204,7 +207,11 @@ export const projects = [
     summary: "St. Andrews International School Bangkok",
     tech: [],
     links: {},
-    body: ["International Baccalaureate Bilingual Diploma, with Mathematics: Analysis and Approaches, Physics and Computer Science."],
+    body: [
+      "International Baccalaureate Bilingual Diploma",
+      "Higher Level: Computer Science, Mathematics: Analysis and Approaches, Physics",
+      "Standard Level: Thai A, English A, Economics",
+    ],
   },
 
   // ---------- Other (shelf only, or "All") ----------

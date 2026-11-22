@@ -157,6 +157,10 @@ Phone number from the résumés is deliberately NOT on the site.
 - Small looping motion done in code only (Inging doesn't want to draw animation frames).
 - Optional headshot on About page (drawing is used on the home page instead of a photo).
 
+## Git: never commit or push
+Never run `git commit` or `git push` (or anything else that commits or pushes) for Inging, even if a task seems
+finished. Leave every change uncommitted in the working tree; Inging reviews everything first and does all commits and pushes.
+
 ## Preferences
 - Keep it plain JavaScript; React for practice, but don't add heavy libraries (no Redux, no backend).
 - Keep accessibility: real <button>s, aria labels, keyboard focus, reduced-motion support.

@@ -30,18 +30,20 @@ export default function BookPages({ project, headingLevel: Heading = "h1" }) {
       </div>
 
       <div className="book-spread__page book-spread__page--right">
-        {/* A paragraph is plain text, or { text, link: { href, label } } with its own link */}
-        {project.body.map((para, i) =>
-          typeof para === "string" ? (
-            <p key={i}>{para}</p>
-          ) : (
-            <p key={i}>
-              {para.text}
-              <br />
-              <a href={para.link.href}>{para.link.label}</a>
-            </p>
-          )
-        )}
+        {/* One bullet per entry: plain text, or { text, link: { href, label } } with its own link */}
+        <ul className="book-bullets">
+          {project.body.map((para, i) =>
+            typeof para === "string" ? (
+              <li key={i}>{para}</li>
+            ) : (
+              <li key={i}>
+                {para.text}
+                <br />
+                <a href={para.link.href}>{para.link.label}</a>
+              </li>
+            )
+          )}
+        </ul>
       </div>
     </>
   );
