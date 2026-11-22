@@ -1,5 +1,6 @@
 import { matchPath, Route, Routes, useLocation } from "react-router-dom";
 import { useEffect } from "react";
+import { Analytics } from "@vercel/analytics/react";
 import Header from "./components/Header";
 import SiteFooter from "./components/SiteFooter";
 import Home from "./pages/Home";
@@ -62,6 +63,7 @@ export default function App() {
         </Routes>
       </div>
       <SiteFooter />
+      <Analytics />
     </>
   );
 }
