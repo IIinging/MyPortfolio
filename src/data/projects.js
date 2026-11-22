@@ -1,22 +1,12 @@
-// Everything you've done lives here. The bookshelf, the "View as list" page and
-// each project page all read from this one list (the list page shows them in this order:
-// strongest evidence first, earlier school work after).
-//
-// group decides which filter a book belongs to:
-//   "projects" | "experience" | "education" | "other" (only shown under "All")
-// hideFromList: true keeps a book on the shelf but off the "View as list" page.
-// id is also the page address: /projects/<id>. Which book shows which entry is set in shelf.js.
-// spine: the short name written up the book’s spine on the shelf (a word or two).
-// Leave it out for a blank spine (like Next chapter).
-// links: any of { github, demo, video, report, paper, contact }; each shows as a link on the left page.
-// images: optional [{ src, alt, caption }], shown in a row on the left page (renders, screenshots).
-// contact: true adds a "Let’s talk" link to the contact section of the About page.
-// body: one bullet per entry. An entry can also be:
-//   { text, link: { href, label } }  a bullet that ends with its own link ("/..." links stay on the site)
-//   { heading: "..." }               starts a new section (a small heading, then its own bullets)
-//
-// No hyphens or dashes anywhere in the text, except "Co-op" (see "Writing" in CLAUDE.md).
-// Each "Co-op" has an invisible word joiner (⁠) after the hyphen, so it never splits across two lines.
+// All the site's content: the shelf, the list page (in this order) and every book page read from here.
+//   id           also the page address, /projects/<id> (shelf.js picks which book shows it)
+//   group        filter: "projects" | "experience" | "education" | "other" (only under "All")
+//   spine        short name on the book's spine (leave out for a blank one)
+//   hideFromList on the shelf but not on the list page
+//   links        any of github, demo, video, report, paper, contact (a "Let’s talk" link)
+//   images       optional [{ src, alt, caption }], shown on the left page
+//   body         one bullet per entry, or { text, link: { href, label } }, or { heading } for a section
+// Writing rules are in CLAUDE.md; each "Co-op" has an invisible word joiner (\u2060) so it never splits.
 
 const ACCOUNTING_REPO = "https://github.com/IIinging/Accounting-Company_Webapp";
 
@@ -283,7 +273,7 @@ export const projects = [
     summary: "Courses and credentials I’ve completed alongside my degree",
     tech: [],
     links: {},
-    // One line per licence or certificate: name · issuer · when, with a link to check it
+    // One line each: name · issuer · when, with a link to verify it
     body: [
       {
         text: "Claude Academy: Claude 101 · Anthropic · Issued September 2026",

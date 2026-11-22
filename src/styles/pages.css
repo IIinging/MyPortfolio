@@ -82,7 +82,6 @@
   padding-left: calc(18 * var(--k));
 }
 
-/* Résumé page: the PDF shown inline */
 .resume-frame {
   display: block;
   width: 100%;
@@ -93,22 +92,18 @@
 }
 
 /* ---------- Project page as an open book ----------
-   The last frame of Inging's book animation (1000 × 924) is the background; the two
-   page areas below were measured from it (spine at 50%, pages from ~18% to ~81% down).
-   Text sizes use cqw (1% of the book's width) so the text scales with the book. */
+   The animation's last frame (1000 × 924) is the background, with page areas measured from it.
+   Text sizes use cqw (1% of the book's width) so they scale with the book. */
 .book-page {
   position: relative;
   z-index: 1; /* above the faded shelf */
   max-width: none;
   padding-bottom: 16px;
-  /* cut off the frame's empty (transparent) space around the open book, so it
-     doesn't make the page scroll */
+  /* the frame's empty space around the book mustn't make the page scroll */
   overflow: clip;
 }
-/* Pages sit in .app-stage (App.jsx). When a book is open over the shelf, the home page
-   stays mounted underneath, faded (.home--behind), and the book page is laid on top of
-   it in the same spot, so the shelf is never swapped for a fresh copy. BookFlip's
-   overlay fades the shelf the same amount (35%), so nothing changes when it ends. */
+/* An open book lies on top of the same, faded home page (App.jsx), so the shelf is never
+   swapped for a fresh copy; BookFlip fades it by the same 35%. */
 .app-stage {
   position: relative;
 }
@@ -122,7 +117,7 @@
   opacity: 0.35;
   pointer-events: none;
 }
-/* Clicking anywhere outside the book goes back to the shelf */
+/* Clicking outside the book goes back to the shelf */
 body:has(.book-page--over) {
   cursor: pointer;
 }
@@ -137,25 +132,21 @@ body:has(.book-page--over) .site-header {
   cursor: auto;
 }
 .book-spread {
-  /* BookFlip.jsx measures this size and spot, plays the opening animation centred
-     on it, and grows the open book to exactly this size.
-     The open book is 67.7% of the frame's width tall, so it fits the screen height
-     below the header and back link (~202px). */
+  /* BookFlip.jsx measures this box to centre and size its animation. The book is 67.7% of
+     the frame's width tall, so this fits it under the header and back link (~202px). */
   --book-w: min(1400px, 98vw, calc((100svh - 202px) / 0.677));
   position: relative;
   width: var(--book-w);
   aspect-ratio: 1000 / 924;
-  /* the frame has empty space above the open book (12.1% of its width); pull the
-     book up so it starts just under the back link */
+  /* pull up past the frame's empty top (12.1% of its width) to sit under the back link */
   margin: calc(10px - var(--book-w) * 0.121) auto 0;
-  /* and the empty space under it (12.5% of its width), so the page doesn't scroll */
+  /* and past its empty bottom (12.5%), so the page doesn't scroll */
   margin-bottom: calc(var(--book-w) * -0.125);
   container-type: inline-size;
   pointer-events: none; /* the empty top must not cover the back link */
   animation: book-spread-in 320ms ease-out;
 }
-/* The opening animation ends on this exact spot, so the page only needs a soft fade-in
-   (none over the shelf: there the animation hands over to it with nothing to fade) */
+/* Over the shelf the animation hands over directly, so no fade-in is needed */
 .book-page--over .book-spread {
   animation: none;
 }
@@ -183,7 +174,7 @@ body:has(.book-page--over) .site-header {
   display: flex;
   flex-direction: column;
   gap: 1.4cqw;
-  overflow-y: auto; /* a very long story scrolls inside its page */
+  overflow-y: auto; /* long stories scroll inside the page */
   font-size: 1.55cqw;
   line-height: 1.55;
 }
@@ -240,7 +231,7 @@ body:has(.book-page--over) .site-header {
 .book-spread .tag-list li {
   font-size: 1.3cqw;
 }
-/* Renders or screenshots on the left page (images in projects.js) */
+/* Images on the left page (images in projects.js) */
 .book-figures {
   display: flex;
   gap: 1.2cqw;
@@ -274,7 +265,7 @@ body:has(.book-page--over) .site-header {
   white-space: nowrap;
 }
 
-/* Phones: the spread is too small to read, so it's a normal page (no shelf behind it) */
+/* Phones: the spread would be too small to read, so it's a plain page */
 @media (max-width: 720px) {
   .book-spread {
     width: auto;

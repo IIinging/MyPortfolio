@@ -1,12 +1,8 @@
 import { useEffect, useRef } from "react";
 import { usePrefersReducedMotion } from "./usePrefersReducedMotion";
 
-// Tracks where the mouse is over the scene as x/y from -1 to 1.
-// When the mouse isn't over it, the scene drifts slowly on its own.
-//
-// The position is written straight onto the element as the CSS variables
-// --px / --py (bookshelf.css turns them into movement). It is NOT React state:
-// changing it every few milliseconds would re-render the whole bookshelf.
+// Tracks the mouse over the scene as --px / --py (−1 to 1), drifting on its own when idle.
+// It's written straight to the element, not React state, which would re-render the whole shelf.
 export function useParallax({ idleDrift = true } = {}) {
   const reduced = usePrefersReducedMotion();
   const ref = useRef(null);

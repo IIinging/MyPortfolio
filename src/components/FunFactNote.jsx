@@ -1,13 +1,10 @@
 import { useLayoutEffect, useRef, useState } from "react";
 
-// Wider notes have fewer lines, so a long fact gets wider before it has to shrink
+// Widths to try, so a long fact gets wider (fewer lines) before it has to shrink
 const WIDTHS = [1, 1.35, 1.7, 2.1];
 
-// The yellow sticky note that appears when you find a fun fact.
-// below = open under the item instead of above it (whichever side has more room).
-// The note then measures itself so it's never cut off by the scene's edge or hidden by
-// the filter bar: if it doesn't fit, it tries the other side, then a wider note (fewer
-// lines), and only if nothing fits (a short window, a long fact) does it shrink.
+// The sticky note for a found fun fact. If it doesn't fit, it tries the other side, then wider
+// widths, and shrinks only as a last resort.
 export default function FunFactNote({ number, total, text, align = "center", below }) {
   const ref = useRef(null);
   const [fit, setFit] = useState({ below, width: null, scale: 1 });
@@ -44,8 +41,7 @@ export default function FunFactNote({ number, total, text, align = "center", bel
       for (const factor of WIDTHS) {
         const width = Math.min(baseWidth * factor, Math.max(baseWidth, maxWidth));
         note.style.width = `${width}px`;
-        // its full height on screen, plus room for its tilt (its own 2° and the found
-        // item's 4°, so its corners reach about 6° × its width further)
+        // its height on screen, plus room for its ~6° tilt (its own 2° and the item's 4°)
         const height = (note.offsetHeight + width * 0.11) * zoom;
         for (const side of sides) {
           const scale = Math.min(1, room[side] / height);

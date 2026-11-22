@@ -5,7 +5,7 @@ export default function ProjectCard({ project }) {
     <article className="project-card">
       <span className="project-card__cat">{project.category}</span>
       <h2 className="project-card__title">
-        {/* state tells the project page to link back to the list instead of the shelf */}
+        {/* Tells the project page to link back to the list instead of the shelf */}
         <Link to={`/projects/${project.id}`} state={{ from: "list" }}>
           {project.title}
         </Link>

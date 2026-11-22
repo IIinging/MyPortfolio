@@ -1,5 +1,4 @@
-// icon = an SVG path (24 × 24, drawn as a line). Icons only show in the phone's
-// floating tab bar on the home page — see "Floating tab bar" in bookshelf.css.
+// icon: a 24 × 24 line SVG path, shown only in the phone's floating tab bar.
 export const FILTERS = [
   { id: "all", label: "All", icon: "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z" },
   { id: "projects", label: "Projects", icon: "M8 8l-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14" },

@@ -5,8 +5,7 @@ import FilterBar from "../components/FilterBar";
 import FunFactCounter from "../components/FunFactCounter";
 import RewardNote from "../components/RewardNote";
 
-// behind: an open book is lying over the shelf (see App.jsx), so the whole page is
-// faded and can't be clicked or reached by keyboard / screen reader until it closes.
+// behind: a book lies open over the shelf, so the page is faded and unreachable until it closes.
 export default function Home({ behind = false }) {
   const [filter, setFilter] = useState("all");
 

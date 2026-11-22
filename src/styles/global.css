@@ -15,10 +15,8 @@
   --font-hand: Caveat, cursive;
   color-scheme: light;
 
-  /* --k is the site's "pixel": 1px on normal screens, bigger on big screens, so the whole
-     site scales up with the home-page scene. Sizes are written as calc(N * var(--k)) —
-     read them as "N px". It grows once the scene could be wider than 1440px
-     (see --scene-w in bookshelf.css) and never drops below 1px. */
+  /* --k is the site's "pixel": read calc(N * var(--k)) as N px. It's 1px until the scene could
+     be wider than 1440px, then grows so the whole site scales up with it. */
   --scene-gutter: clamp(0px, 2vw, 24px);
   --k: max(1px, min((100vw - 2 * var(--scene-gutter)) / 1440, 100svh / 1090));
 }
@@ -79,7 +77,6 @@ button {
   white-space: nowrap;
 }
 
-/* Header */
 .site-header {
   position: relative;
   display: flex;
@@ -89,12 +86,11 @@ button {
   gap: calc(16 * var(--k));
   max-width: calc(1440 * var(--k));
   margin: 0 auto;
-  /* 24px less padding than before the availability line was added (18 top + 6 bottom
-     instead of 24 + 24), so the header is exactly as tall as it was: the shelf, the open
-     book and its animation all keep their places (they're sized around the header). */
+  /* 18 + 6 instead of 24 + 24 makes room for the availability line without changing the
+     header's height, which the shelf, the open book and its animation are sized around. */
   padding: calc(18 * var(--k)) clamp(16px, 4vw, calc(48 * var(--k))) calc(6 * var(--k));
 }
-/* Skip link: hidden until it gets keyboard focus */
+/* Hidden until it gets keyboard focus */
 .skip-link {
   position: absolute;
   top: 8px;
@@ -145,7 +141,6 @@ button {
   color: #8db8f5;
 }
 
-/* Footer: contact details on every page */
 .site-footer {
   max-width: calc(1440 * var(--k));
   margin: 0 auto;
@@ -167,21 +162,19 @@ button {
   min-height: 24px;
   padding: 2px 0;
 }
-/* Home page on bigger screens: the footer takes the place of the shelf's bottom padding,
-   so the whole home page (header, shelf, controls, hint and footer) still fits one screen,
-   also while a book lies open over it */
+/* A tighter footer on the home page, so the whole page fits one screen (book open or not) */
 @media (min-width: 721px) {
   body:has(.home) .site-footer {
     padding-top: calc(10 * var(--k));
     padding-bottom: calc(14 * var(--k));
   }
 }
-/* While a book lies open over the shelf, the footer would show through along the book's
-   bottom edge: hide it there (it keeps its space, so nothing moves when the book closes) */
+/* Hide the footer under an open book (it would show along the book's bottom edge); it keeps
+   its space so nothing moves. */
 body:has(.book-page--over) .site-footer {
   visibility: hidden;
 }
-/* Phones: the shelf's floating tab bar is fixed at the bottom, so leave room under the footer */
+/* Phones: leave room under the footer for the shelf's floating tab bar */
 @media (max-width: 720px) {
   body:has(.home:not(.home--behind)) .site-footer {
     padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
@@ -218,7 +211,6 @@ body:has(.book-page--over) .site-footer {
   border-radius: 999px;
 }
 
-/* Shared bits */
 .filter-bar {
   display: inline-flex;
   flex-wrap: wrap;
@@ -248,7 +240,7 @@ body:has(.book-page--over) .site-footer {
   transition: background 0.2s ease;
 }
 .filter-bar__icon {
-  display: none; /* shown only in the phone's floating tab bar (bookshelf.css) */
+  display: none; /* phone tab bar only (bookshelf.css) */
 }
 .filter-bar__btn:hover {
   background: #eef1f4;
@@ -287,7 +279,7 @@ body:has(.book-page--over) .site-footer {
   color: var(--ink-soft);
 }
 
-/* Phones: fit all four filter buttons on one line ("Show" stays as the group's aria-label) */
+/* Phones: fit all four filter buttons on one line */
 @media (max-width: 480px) {
   .filter-bar__label {
     display: none;

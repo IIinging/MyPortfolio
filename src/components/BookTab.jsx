@@ -1,6 +1,5 @@
-// The little "Project: name" label that pops up when you hover a book.
-// peek = touch screen: show an "Open" button instead of the hint. It's part of the
-// book's own <button>, so tapping it opens the book (no button inside a button).
+// The label that pops up over a hovered book. peek (touch screens) shows an Open "button" that
+// is really part of the book's own <button>, since buttons can't nest.
 export default function BookTab({ category, title, cta, below, align = "center", peek }) {
   const classes = ["book-tab", below && "book-tab--below", `book-tab--${align}`, peek && "book-tab--peek"]
     .filter(Boolean)

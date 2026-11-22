@@ -1,20 +1,7 @@
 """
-Turn Procreate layer exports into the web-ready art in public/art/.
-
-1. In Procreate: Actions > Share > Share Layers > PNG Files.
-   Every PNG is the full canvas size, so positions are kept.
-2. Put the PNGs in art-source/layers/ and list them in art-source/layers.json:
-
-   {
-     "back":  ["shelves.png", "lamp.png", "vases.png"],      # merged into back.webp
-     "front": ["couch.png", "me.png"],                        # merged into front.webp
-     "items": { "s1-b1": "book1.png", "globe": "globe.png" }  # one cut-out each
-   }
-
-3. Run:  python3 scripts/process-layers.py
-   It prints each item's box — paste those into src/data/shelf.js.
-
-Needs:  pip install pillow numpy scipy
+Turns Procreate layer PNGs in art-source/layers/ into public/art/, merged and cut out as listed in
+art-source/layers.json ({"back": [...], "front": [...], "items": {"id": "file.png"}}). Run
+python3 scripts/process-layers.py (needs pillow, numpy, scipy) and paste the printed boxes into shelf.js.
 """
 import json
 from pathlib import Path

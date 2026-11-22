@@ -21,7 +21,7 @@ function ScrollManager() {
   return null;
 }
 
-// A different browser tab title on every page ("Accounting Company Web Application · Inging Limmanee").
+// A tab title for every page, e.g. "Accounting Company Web Application · Inging Limmanee".
 const SITE = "Inging Limmanee";
 const PAGE_TITLES = { "/projects": "Everything on the shelf", "/about": "About me", "/resume": "Résumé" };
 function TitleManager() {
@@ -29,7 +29,6 @@ function TitleManager() {
   useEffect(() => {
     const book = matchPath("/projects/:id", pathname);
     const name = pathname === "/" ? null : book ? getProject(book.params.id)?.title ?? "Not found" : PAGE_TITLES[pathname] ?? "Not found";
-    // The invisible word joiner in "Co-op" isn't needed in a tab title
     document.title = name ? `${name.replace(/⁠/g, "")} · ${SITE}` : `${SITE} · Portfolio`;
   }, [pathname]);
   return null;
@@ -37,12 +36,10 @@ function TitleManager() {
 
 export default function App() {
   const location = useLocation();
-  // Phones show project pages as plain pages, with no shelf behind them
   const wide = useMediaQuery("(min-width: 721px)");
 
-  // An open book lies over the bookshelf (unless it was opened from the list page):
-  // the same Home stays mounted underneath, faded, so the shelf never gets swapped
-  // for a fresh copy when the book finishes opening or starts closing.
+  // On wider screens an open book lies over the same Home (faded), unless opened from the list,
+  // so the shelf is never swapped for a fresh copy while the book opens or closes.
   const book = matchPath("/projects/:id", location.pathname);
   const overShelf = Boolean(wide && book && getProject(book.params.id) && location.state?.from !== "list");
   const showHome = location.pathname === "/" || overShelf;
@@ -52,7 +49,7 @@ export default function App() {
       <ScrollManager />
       <TitleManager />
       <Header />
-      {/* id="content": where the skip link in the header lands */}
+      {/* The skip link in the header lands here */}
       <div className="app-stage" id="content" tabIndex={-1}>
         {showHome && <Home behind={overShelf} />}
         <Routes>

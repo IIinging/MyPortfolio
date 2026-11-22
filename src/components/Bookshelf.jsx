@@ -11,9 +11,9 @@ import { usePrefersReducedMotion } from "../hooks/usePrefersReducedMotion";
 import { useTheme } from "../context/ThemeContext";
 import { useFunFacts } from "../context/FunFactsContext";
 
-// Phones held upright get the compact layout — see LAYOUTS in data/shelf.js.
+// Phones held upright get the compact layout (LAYOUTS in data/shelf.js).
 const COMPACT_QUERY = "(max-width: 720px) and (orientation: portrait)";
-// Touch screens can't hover, so books "peek" on the first tap and open on the second.
+// Touch screens can't hover, so books peek on the first tap and open on the second.
 const TOUCH_QUERY = "(hover: none)";
 
 export default function Bookshelf({ filter }) {
@@ -22,20 +22,16 @@ export default function Bookshelf({ filter }) {
   const { markFound } = useFunFacts();
   const compact = useMediaQuery(COMPACT_QUERY);
   const touch = useMediaQuery(TOUCH_QUERY);
-  // No idle drift on touch screens: there's no mouse to follow, and a scene that
-  // sways makes the books harder to tap.
+  // No idle drift on touch screens: a swaying scene makes books harder to tap.
   const { ref: stageRef, handlers } = useParallax({ idleDrift: !touch });
   const [hovered, setHovered] = useState(null);
   const [selected, setSelected] = useState(null); // the book peeking on a touch screen
   const [openFact, setOpenFact] = useState(null);
   const reducedMotion = usePrefersReducedMotion();
 
-  // The hand-drawn book animation (BookFlip): "open" before going to a book's page,
-  // "close" when coming back from one ("Back to the shelf" passes state { closing: true }).
   const location = useLocation();
-  // Coming to the shelf with state { closing } plays that book closing; with state
-  // { opening: id } (the header's availability line) it plays that book opening, then
-  // goes to its page, just like clicking the book.
+  // Router state picks the book animation: { closing } plays a book closing, and { opening: id }
+  // (the header's availability line) plays that book opening before going to its page.
   const flipFromLocation = () => {
     const state = location.state;
     if (!state || reducedMotion) return null;
@@ -44,9 +40,8 @@ export default function Bookshelf({ filter }) {
     return item ? { direction: "open", item, project: item.project } : null;
   };
   const [flip, setFlip] = useState(flipFromLocation);
-  // The shelf stays mounted under an open book (App.jsx), so coming back from one is a
-  // new location rather than a fresh shelf: start the closing animation right here,
-  // during this render, so there's never a frame of the full shelf before it.
+  // The shelf stays mounted under an open book, so start the animation during this render,
+  // before a frame of the full shelf can show.
   const [seenKey, setSeenKey] = useState(location.key);
   if (location.key !== seenKey) {
     setSeenKey(location.key);
@@ -54,11 +49,10 @@ export default function Bookshelf({ filter }) {
     if (next) setFlip(next);
   }
   useEffect(() => {
-    preloadBookFrames(); // start decoding the book frames now, before any book is clicked
+    preloadBookFrames(); // decode the frames before any book is clicked
   }, []);
 
-  // An open fun-fact note closes on a click anywhere outside it (or Esc). Clicking a fun
-  // fact itself is left to activate(): the same one toggles, another one switches.
+  // A fun-fact note closes on a click outside it or Esc; clicks on fun facts go to activate().
   useEffect(() => {
     if (!openFact) return;
     const onClick = (e) => {
@@ -73,22 +67,19 @@ export default function Bookshelf({ filter }) {
     };
   }, [openFact]);
 
-  // Books peek first on touch screens; the lamp and fun facts still act on the first tap.
   const peeks = (item) => touch && item.type === "book";
 
   const layout = compact ? LAYOUTS.compact : LAYOUTS.full;
   const boxFor = (item) => (compact ? item.compact : item.box);
 
-  // Where the lamp's night glow sits. The parallax itself is set by useParallax
-  // as --px / --py on the stage — see .scene__stage in bookshelf.css.
+  // Where the lamp's night glow sits
   const stageStyle = {
     "--glow-x": `${(layout.lampGlow.x / layout.width) * 100}%`,
     "--glow-y": `${(layout.lampGlow.y / layout.height) * 100}%`,
   };
 
-  // Tabs and notes near the scene's edges line up with that edge instead of
-  // centring on the item, so they aren't cut off. On a phone a tab (up to 200px)
-  // is over half as wide as the scene, so the edge zones are wider there.
+  // Near the scene's edges, tabs and notes align with the edge so they aren't cut off
+  // (wider edge zones on phones, where a tab is over half the scene's width).
   const alignFor = (item) => {
     const [x, , w] = boxFor(item);
     const centre = (x + w / 2) / layout.width;
@@ -98,18 +89,16 @@ export default function Bookshelf({ filter }) {
     return "center";
   };
 
-  // Tabs open above an item, except where there's no room above it: the top two
-  // shelves (the top three on the phone layout, where tabs are relatively taller).
+  // Tabs open above an item, except on the top two shelves (three on phones).
   const tabBelowFor = (item) => item.tabBelow || boxFor(item)[1] / layout.height < (compact ? 0.5 : 0.3);
 
-  // Fun-fact notes can be tall, so they open on whichever side of the item has more room.
+  // Fun-fact notes open on whichever side of the item has more room.
   const noteBelowFor = (item) => {
     const [, y, , h] = boxFor(item);
     return (y + h / 2) / layout.height < 0.5;
   };
 
-  // Items in the middle of the lamp's light keep dark lines at night (see .lamp-light):
-  // their centre is inside the circle's fully lit middle (the inner 60%).
+  // Items in the inner 60% of the lamp's light keep dark lines at night (.lamp-light).
   const isLit = (item) => {
     const [x, y, w, h] = boxFor(item);
     const { lampLight: light } = layout;
@@ -142,20 +131,18 @@ export default function Bookshelf({ filter }) {
       return setOpenFact((open) => (open === item.fact ? null : item.fact));
     }
     if (flip) return;
-    // Play the book opening first, then go to the page (straight there if motion is reduced)
+    // Play the book opening first (straight to the page if motion is reduced)
     if (reducedMotion) return openPage(item);
     setFlip({ direction: "open", item, project: item.project });
   };
 
-  // state tells the page it was opened from the shelf, so it can offer a way back
+  // Tells the page it was opened from the shelf, so it offers a way back
   const openPage = (item) => navigate(item.to ?? `/projects/${item.project}`, { state: { from: "shelf" } });
 
   const flipDone = () => {
     if (flip.direction === "open") {
-      // Opened from the header: forget the "opening" state first, so going back to the
-      // shelf later doesn't play it again
+      // Forget the header's "opening" state so going back later doesn't replay it
       if (location.state?.opening) navigate(location.pathname, { replace: true, state: null });
-      // The book page now lies over this (faded) shelf, so the animation can go
       openPage(flip.item);
       return setFlip(null);
     }
@@ -164,19 +151,16 @@ export default function Bookshelf({ filter }) {
     navigate(location.pathname, { replace: true, state: null });
   };
 
-  // On touch screens the first tap on a book only selects it (its tab shows an
-  // Open button); tapping it again, or the tab, opens it.
+  // Touch screens: the first tap selects a book (its tab shows Open), the second opens it.
   const tap = (item) => {
     if (peeks(item) && selected !== item.slot) return setSelected(item.slot);
     setSelected(null);
     activate(item);
   };
 
-  // Which item shows its tab: the hovered/focused one with a mouse, the selected one on touch.
-  // No tabs while the book animation plays over the (faded) shelf.
+  // The hovered item shows its tab (the selected one on touch), but not during the animation.
   const isShowing = (item) => !flip && (touch ? selected === item.slot : hovered === item.slot);
 
-  // Tapping empty space in the scene puts the peeking book back.
   const onSceneClick = (e) => {
     if (!e.target.closest(".shelf-item")) setSelected(null);
   };
@@ -215,7 +199,7 @@ export default function Bookshelf({ filter }) {
           style={toPercent(layout.near, layout)}
         />
 
-        {/* Decoration drawn as its own cut-out (so it moves with its layer), but not a button */}
+        {/* Decoration: its own cut-out so it moves with its layer, but not a button */}
         {shelfItems
           .filter((item) => !item.hidden && item.type === "decor")
           .map((item) => (
@@ -252,7 +236,7 @@ export default function Bookshelf({ filter }) {
           );
         })}
 
-        {/* At night the lamp lights up a circle around it: dark lines on light paper there */}
+        {/* At night the lamp's circle of light shows dark lines on light paper */}
         <div
           className={`lamp-light depth-front ${theme === "night" ? "is-on" : ""}`}
           style={toPercent(
@@ -261,7 +245,6 @@ export default function Bookshelf({ filter }) {
           )}
           aria-hidden="true"
         />
-        {/* depth-front: the lamp now stands on the table in front of the couch */}
         <div className={`night-overlay depth-front ${theme === "night" ? "is-on" : ""}`} aria-hidden="true" />
       </div>
       {flip && (

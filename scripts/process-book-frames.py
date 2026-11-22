@@ -1,18 +1,7 @@
 """
-Turn the hand-drawn book-opening frames into web-ready images.
-
-1. In Procreate (Animation Assist on, one frame per layer): Share > Share Layers > PNG Files,
-   with the background hidden so the frames are transparent.
-2. Put them in art-source/animation/ named in order: frame-01.png, frame-02.png, ...
-   (frame-01 = closed book, last frame = fully open).
-3. Run:  python3 scripts/process-book-frames.py
-
-Each frame gets a white fill inside the book (so the scene doesn't show through the
-pages), all frames are cropped to the same box so the book doesn't jump, and they're
-saved as public/art/book/frame-01.webp ... It prints how many frames to set in
-BookFlip.jsx (FRAME_COUNT) if the number changed.
-
-Needs:  pip install pillow numpy scipy
+Turns the Procreate book frames (art-source/animation/frame-01.png ..., closed to open) into
+public/art/book/*.webp, white-filled and cropped to one box. Run python3 scripts/process-book-frames.py
+(needs pillow, numpy, scipy); it prints FRAME_COUNT for BookFlip.jsx if the number changed.
 """
 from pathlib import Path
 

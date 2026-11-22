@@ -1,11 +1,8 @@
 import BookTab from "./BookTab";
 import FunFactNote from "./FunFactNote";
 
-// box = the item's position as percentages of the scene (see toPercent in data/shelf.js).
-// align = where its tab/note lines up: "center", or "start"/"end" near the scene's edges.
-// tabBelow = open the tab under the item instead of above it.
-// peek = touch screen: the first tap shows the tab with an Open button, the next tap opens.
-// lit = in the lamp's light, so it keeps dark lines at night.
+// box: position in % of the scene · align: "center", "start" or "end" for its tab · peek: touch
+// screen (first tap shows the tab) · lit: inside the lamp's light, so it keeps dark lines at night.
 export default function ShelfItem({
   item,
   box,
@@ -47,7 +44,7 @@ export default function ShelfItem({
       onClick={onActivate}
     >
       <img src={item.src} alt="" draggable="false" />
-      {/* The book's short name, written up its spine (the button's aria-label already names it) */}
+      {/* Hidden from screen readers, since the button's aria-label already names the book */}
       {label.spine && (
         <span className={`spine ${item.spineAcross ? "spine--across" : ""}`} aria-hidden="true">
           <span className="spine__text" style={{ "--chars": label.spine.length }}>

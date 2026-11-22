@@ -5,7 +5,6 @@ import { reward } from "../data/funFacts";
 export default function RewardNote() {
   const { showReward, closeReward, total } = useFunFacts();
 
-  // Close with the Escape key.
   useEffect(() => {
     if (!showReward) return;
     const onKey = (e) => e.key === "Escape" && closeReward();

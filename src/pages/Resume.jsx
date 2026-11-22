@@ -5,8 +5,7 @@ const PDF = "/resume.pdf";
 
 // Shows public/resume.pdf with a download link. Until that file exists, a note instead.
 export default function Resume() {
-  // "checking" → "ready" or "missing". A missing file still answers (with the site's
-  // own index.html), so check that what comes back is really a PDF.
+  // "checking" → "ready" or "missing". A missing file still returns index.html, so check it's a PDF.
   const [status, setStatus] = useState("checking");
 
   useEffect(() => {

@@ -6,8 +6,7 @@ const SPARKLE =
 const GIFT =
   "M3 9h18v4H3zM5 13h14v8H5zM12 9v12M12 9C10 5 6 5 6 7.5S9 9 12 9zM12 9c2-4 6-4 6-1.5S15 9 12 9z";
 
-// Shows how many fun facts are found. Once all are found it becomes a button
-// that opens the reward note again.
+// How many fun facts are found; once all are, it becomes a button that reopens the reward.
 export default function FunFactCounter() {
   const { found, total, openReward } = useFunFacts();
   const done = found.length >= total;

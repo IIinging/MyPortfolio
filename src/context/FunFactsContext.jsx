@@ -4,8 +4,7 @@ import { FUN_FACT_IDS } from "../data/funFacts";
 
 const FunFactsContext = createContext(null);
 
-// Remembers which fun facts the visitor has found (even after a refresh)
-// and whether to show the "you found them all" reward.
+// Remembers which fun facts the visitor has found (across refreshes) and whether to show the reward.
 export function FunFactsProvider({ children }) {
   const [found, setFound] = useLocalStorage("funFactsFound", []);
   const [showReward, setShowReward] = useState(false);

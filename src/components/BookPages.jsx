@@ -1,11 +1,11 @@
 import { Link } from "react-router-dom";
 
-// A link from a bullet: addresses starting with "/" stay on the site (no page reload).
+// Links starting with "/" stay on the site without a page reload.
 function BodyLink({ href, children }) {
   return href.startsWith("/") ? <Link to={href}>{children}</Link> : <a href={href}>{children}</a>;
 }
 
-// Splits the body into sections: each { heading } starts a new one (see projects.js).
+// Each { heading } in the body starts a new section.
 function sectionsOf(body) {
   const sections = [{ heading: null, items: [] }];
   for (const entry of body) {
@@ -15,12 +15,10 @@ function sectionsOf(body) {
   return sections.filter((s) => s.heading || s.items.length > 0);
 }
 
-// The writing on a project's open book: title side on the left page, the story on
-// the right. Used by the project page and by the opening animation (BookFlip), so
-// the text that appears as the book opens is exactly the text on the page.
+// The writing on an open book, shared by the project page and the opening animation so both match.
 export default function BookPages({ project, headingLevel: Heading = "h1" }) {
   const { github, demo, video, report, paper, contact } = project.links;
-  // Section headings sit one level under the title (plain text in the animation copy, which uses "p")
+  // One level under the title (plain text in the animation's copy)
   const SectionHeading = { h1: "h2", h2: "h3", p: "p" }[Heading] ?? "h3";
 
   return (
@@ -62,7 +60,6 @@ export default function BookPages({ project, headingLevel: Heading = "h1" }) {
         {sectionsOf(project.body).map((section, s) => (
           <section key={s} className="book-section">
             {section.heading && <SectionHeading className="book-section__heading">{section.heading}</SectionHeading>}
-            {/* One bullet per entry: plain text, or { text, link: { href, label } } with its own link */}
             <ul className="book-bullets">
               {section.items.map((para, i) =>
                 typeof para === "string" ? (

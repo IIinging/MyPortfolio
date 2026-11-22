@@ -5,26 +5,22 @@ import { BOOK_FRAMES } from "../components/BookFlip";
 import BookPages from "../components/BookPages";
 import NotFound from "./NotFound";
 
-// A project page is the open book from the opening animation: Inging's last frame is
-// the background, with the title side on the left page and the story on the right.
-// overShelf: the book lies over the bookshelf, which stays behind it faded (App.jsx);
-// clicking anywhere outside the book (or pressing Esc) closes it and goes back.
-// On narrow screens the spread would be too small to read, so it becomes a plain page
-// (see "Project page as an open book" in pages.css).
+// A project page drawn as the open book from the animation (a plain page on phones).
+// overShelf: it lies over the faded shelf, and a click outside the book or Esc goes back.
 export default function ProjectPage({ overShelf = false }) {
   const { id } = useParams();
   const navigate = useNavigate();
   const fromList = useLocation().state?.from === "list";
   const project = getProject(id);
 
-  // closing: the shelf plays this book closing as you go back (BookFlip)
+  // closing: the shelf plays this book closing on the way back
   const back = fromList ? { to: "/projects" } : { to: "/", state: { closing: true, project: id } };
 
   useEffect(() => {
     if (!project || !overShelf) return;
     const goBack = () => navigate(back.to, { state: back.state });
     const onClick = (e) => {
-      // Inside the book, the header, or any link/button: not a click "outside"
+      // Clicks on the book, the header, links and buttons don't count as outside
       if (e.target.closest(".book-spread__book, .book-spread__page, .site-header, a, button")) return;
       goBack();
     };
@@ -48,7 +44,7 @@ export default function ProjectPage({ overShelf = false }) {
 
       <article className="book-spread">
         <img className="book-spread__art" src={BOOK_FRAMES[BOOK_FRAMES.length - 1]} alt="" />
-        {/* The drawn book's outline, so clicks on it count as "inside the book" */}
+        {/* The drawn book's area, so clicks on it count as inside */}
         <div className="book-spread__book" />
         <BookPages project={project} />
       </article>
