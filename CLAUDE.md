@@ -14,7 +14,7 @@ in front of a wall of bookshelves. Each book = a project / experience / achievem
 - Style: black pencil/ink line art on white, one blue accent (#2F80ED). Inging isn't confident
   with colouring, so the line-art + single accent look is intentional.
 - Concern addressed: not many projects yet → shelf is filled with decor (lamp, vases, plants,
-  globe, yarn, frame) and non-project books (résumé, skills, contact, "Next chapter", reading list).
+  globe, yarn, frame, a decorative book stack) and non-project books (résumé, skills, contact, "Next chapter").
 
 ## Stack
 React 18 + Vite 5 + react-router-dom 6, plain JS/JSX, plain CSS (no Tailwind). No backend.
@@ -27,9 +27,10 @@ npm run dev     # http://localhost:5173
 npm run build
 
 ## Features (all implemented)
-1. **Interactive bookshelf** — 16 clickable books/stack (plus spare drawn books kept hidden for later), hover tab, outline via CSS drop-shadow on transparent cut-outs.
+1. **Interactive bookshelf** — 14 clickable books (plus spare drawn books kept hidden for later), hover tab, outline via CSS drop-shadow on transparent cut-outs.
    Each book has its short name written up its spine in the handwriting font (`spine` in projects.js, .spine in
-   bookshelf.css; `spineAcross` in shelf.js for books lying flat). Next chapter and the reading list are left blank on purpose.
+   bookshelf.css; `spineAcross` in shelf.js for books lying flat). Next chapter is left blank on purpose.
+   The flat book stack (s4-stack, `type: "decor"` in shelf.js) is decoration only: drawn, moves with its layer, not a button.
 2. **3D parallax** — three depth layers (back = shelves/books/decor, front = couch + Inging, near = side table + lamp).
    Mouse moves layers different amounts + slight rotateX/rotateY tilt on the stage. Idle drift when the mouse isn't over the scene.
    Fully disabled under `prefers-reduced-motion`.
@@ -40,8 +41,15 @@ npm run build
 5. **Night mode** — clicking the lamp toggles day/night (theme in context, saved in localStorage, sets
    `data-theme` on <html>). Night = navy page, the line art inverted (white on black), a warm glow, and a lamp-lit circle where the
    drawing is dark lines on light paper again (so Inging's face stays lit).
-6. **List view** `/projects` — cards with filter + search (for recruiters who want to skim). Project detail
+6. **List view** `/projects` — cards with a filter (for recruiters who want to skim). Project detail
    `/projects/:id`, `/about` (with #contact), `/resume` (shows public/resume.pdf + download; a note until it exists), 404 page.
+7. **Recruiter path** — header shows "Open to Fall 2027 co-op and internships": it goes to "/" with state
+   { opening: "next-chapter" }, so the shelf plays that book opening first (flipFromLocation in Bookshelf.jsx);
+   SiteFooter.jsx puts email, LinkedIn, GitHub and Résumé at the bottom of every page; a "Skip to content" link
+   (Header.jsx) focuses #content (.app-stage); TitleManager in App.jsx sets a tab title per page.
+8. **Sharing / SEO** — index.html has Open Graph + Twitter tags pointing at public/og-image.jpg (1200×630, composed
+   from the art layers) and preloads back.webp; public/robots.txt and public/sitemap.xml (regenerate the sitemap if
+   entry ids change).
 
 ## File map
 public/art/back.webp          shelves + lamp/vases/frame/plants (back layer, full 2880×1800 canvas)
@@ -51,6 +59,8 @@ public/art/items/*.webp       one transparent cut-out per clickable thing, named
                               s1-b1..s1-b3 (top shelf), s2-b1..s2-b6, s3-b1..s3-b7 (s3-b2 is the leaning book),
                               s4-b1, s4-stack, lamp, globe, yarn, pillow, palette
 public/art/book/frame-XX.webp hand-drawn book open/close frames (BookFlip.jsx)
+public/art/projects/*.webp    project images (`images` in projects.js, shown in a row on the book's left page)
+public/papers/                PDFs hosted on the site (the fractals Extended Essay)
 src/data/projects.js          ALL content (title, category, group, summary, tech, links, body). Edit this first.
 src/data/shelf.js             slot → project id, box [x,y,w,h] on the 2880×1800 canvas, compact box for phones,
                               depth, type, tabBelow; LAYOUTS (full + compact) and toPercent()
@@ -88,21 +98,20 @@ Content comes from Inging's résumés (current one copied to public/resume.pdf).
 Top (education, together): s1-b1 unb · s1-b2 awards · s1-b3 ib-diploma
 2nd: s2-b1 teaching-assistant · s2-b2 sprypoint (SpryPoint co-op) · s2-b3 portfolio-site · s2-b4 accounting-app ·
      s2-b5 fractals-3d · s2-b6 certifications (licences & certificates)
-3rd: s3-b3 equity-partnership · s3-b4 nasa-space-apps · s3-b5 school-leadership · s3-b6 eis-metaverse · s3-b7 blood-drive
+3rd: s3-b3 equity-partnership · s3-b4 nasa-space-apps · s3-b5 school-leadership · s3-b6 blood-drive
      Hidden for now (`hidden: true` in shelf.js; art and spots kept for future projects): s3-b1 skills,
-     s3-b2 Contact (the leaning book). The contact details are at the bottom of About (no Contact link in the header);
+     s3-b2 Contact (the leaning book), s3-b7 (spare; was the EIS Metaverse competition, removed from the site). The contact details are at the bottom of About (no Contact link in the header);
      Skills is still on the list page.
-Bottom: s4-b1 next-chapter (drawn with a dashed outline) · s4-stack reading-list
+Bottom: s4-b1 next-chapter (drawn with a dashed outline) · s4-stack (decoration, not clickable; was the reading list)
 Groups: projects = accounting-app, fractals-3d, portfolio-site · experience = sprypoint, teaching-assistant, nasa-space-apps,
-        equity-partnership, eis-metaverse, school-leadership, blood-drive · education = unb, awards, ib-diploma ·
-        other (only under "All") = certifications, skills, next chapter, contact, reading list
+        equity-partnership, school-leadership, blood-drive · education = unb, awards, ib-diploma ·
+        other (only under "All") = certifications, skills, next chapter, contact
+Book body entries can be { heading } (a small section heading, see BookPages.jsx) to give projects a case study shape.
+List page order = projects.js order: SpryPoint, projects, TA, education, then earlier competitions/volunteering.
 Phone number from the résumés is deliberately NOT on the site.
 
 ## TODO (needs Inging's input)
-- Fill in the remaining [bracketed] placeholders:
-  - fun-fact reward text (src/data/funFacts.js)
-  - About intro sentence (src/pages/About.jsx)
-  - reading list summary + books (`reading-list` in src/data/projects.js)
+- SpryPoint numbers are "so far" (late November 2026); update them and the tense when the term ends in December 2026.
 - The favicon is the yarn ball for now (public/favicon-16.png, favicon-32.png, apple-touch-icon.png, linked in
   index.html) — swap it for something else if Inging draws one.
 
@@ -139,7 +148,7 @@ Phone number from the résumés is deliberately NOT on the site.
   gets cut off. Once all 4 are found, the counter turns into a "View reward" button (gift icon in the phone bar)
   that reopens the reward note (openReward in FunFactsContext).
 - Desktop: the filter + fun-fact counter sit in a row under the scene (never over the drawing); --scene-w leaves
-  room for it (254px of height). Under 680px tall the row drops its "Show" / "Fun facts found" words to stay on one line.
+  room for it (256px of height, footer included, including the header's availability line). Under 680px tall the row drops its "Show" / "Fun facts found" words to stay on one line.
 - Mobile: phones use the compact layout. The filter + fun-fact counter become a floating frosted-glass tab bar
   fixed at the bottom (icon over label, count as a badge) — "Floating tab bar" in bookshelf.css, ≤720px wide.
   Icons live in FILTERS (FilterBar.jsx) and FunFactCounter, hidden everywhere else (list page included).
@@ -174,6 +183,10 @@ No hyphens or dashes anywhere in the website's text (except "Co-op"): no "-", "�
 - An em dash becomes a comma, colon, full stop or brackets, whichever reads best.
 - The one exception: "Co-op" / "co-op" keeps its hyphen. Write it with an invisible word joiner after the hyphen
   ("Co-\u2060op" in JS) so the browser never breaks the line between "Co-" and "op".
+- No colons inside sentences either ("My role was the presentation: I pitched…" → "My role was the presentation. I pitched…").
+  Rewrite with a full stop, a comma, "where", "was that", or brackets. Colons are fine only in official names
+  ("Mathematics: Analysis and Approaches", "Claude Academy: Claude 101"), titles ("…2021: Local Winner") and
+  list labels ("Relevant courses: …", "Databases: …").
 - Code is fine (class names, URLs, ids, CSS); this is only about the words on the site. public/resume.pdf is
   Inging's own file and isn't edited.
 

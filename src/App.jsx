@@ -1,6 +1,7 @@
 import { matchPath, Route, Routes, useLocation } from "react-router-dom";
 import { useEffect } from "react";
 import Header from "./components/Header";
+import SiteFooter from "./components/SiteFooter";
 import Home from "./pages/Home";
 import ProjectsPage from "./pages/ProjectsPage";
 import ProjectPage from "./pages/ProjectPage";
@@ -20,6 +21,20 @@ function ScrollManager() {
   return null;
 }
 
+// A different browser tab title on every page ("Accounting Company Web Application · Inging Limmanee").
+const SITE = "Inging Limmanee";
+const PAGE_TITLES = { "/projects": "Everything on the shelf", "/about": "About me", "/resume": "Résumé" };
+function TitleManager() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    const book = matchPath("/projects/:id", pathname);
+    const name = pathname === "/" ? null : book ? getProject(book.params.id)?.title ?? "Not found" : PAGE_TITLES[pathname] ?? "Not found";
+    // The invisible word joiner in "Co-op" isn't needed in a tab title
+    document.title = name ? `${name.replace(/⁠/g, "")} · ${SITE}` : `${SITE} · Portfolio`;
+  }, [pathname]);
+  return null;
+}
+
 export default function App() {
   const location = useLocation();
   // Phones show project pages as plain pages, with no shelf behind them
@@ -35,8 +50,10 @@ export default function App() {
   return (
     <>
       <ScrollManager />
+      <TitleManager />
       <Header />
-      <div className="app-stage">
+      {/* id="content": where the skip link in the header lands */}
+      <div className="app-stage" id="content" tabIndex={-1}>
         {showHome && <Home behind={overShelf} />}
         <Routes>
           <Route path="/" element={null} />
@@ -47,6 +64,7 @@ export default function App() {
           <Route path="*" element={<NotFound />} />
         </Routes>
       </div>
+      <SiteFooter />
     </>
   );
 }

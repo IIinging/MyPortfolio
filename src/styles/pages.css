@@ -33,17 +33,6 @@
   align-items: center;
   margin-bottom: calc(28 * var(--k));
 }
-.search input {
-  min-height: calc(46 * var(--k));
-  width: min(320px, 100%);
-  padding: calc(10 * var(--k)) calc(16 * var(--k));
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: transparent;
-  color: var(--ink);
-  font: inherit;
-}
-
 .card-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
@@ -61,7 +50,8 @@
   letter-spacing: 0.06em;
   color: var(--accent-ink);
 }
-:root[data-theme="night"] .project-card__cat {
+:root[data-theme="night"] .project-card__cat,
+:root[data-theme="night"] .book-section__heading {
   color: #8db8f5;
 }
 .project-card__title {
@@ -83,7 +73,8 @@
 }
 .link-row {
   display: flex;
-  gap: calc(20 * var(--k));
+  flex-wrap: wrap;
+  gap: calc(8 * var(--k)) calc(20 * var(--k));
   margin-top: calc(24 * var(--k));
   font-weight: 600;
 }
@@ -213,7 +204,23 @@ body:has(.book-page--over) .site-header {
   display: flex;
   flex-direction: column;
   gap: 1.4cqw;
-}.book-spread__title {
+}
+/* A heading and its bullets ({ heading } entries in projects.js) */
+.book-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6cqw;
+}
+.book-section__heading {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 1.15cqw;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent-ink);
+}
+.book-spread__title {
   margin: 0;
   font-family: var(--font-display);
   font-weight: 400;
@@ -233,9 +240,38 @@ body:has(.book-page--over) .site-header {
 .book-spread .tag-list li {
   font-size: 1.3cqw;
 }
+/* Renders or screenshots on the left page (images in projects.js) */
+.book-figures {
+  display: flex;
+  gap: 1.2cqw;
+  min-height: 0;
+}
+.book-figure {
+  flex: 1 1 0;
+  min-width: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4cqw;
+}
+.book-figure img {
+  width: 100%;
+  height: 14cqw;
+  object-fit: cover;
+  border-radius: 0.6cqw;
+  border: 1px solid var(--line);
+}
+.book-figure figcaption {
+  font-size: 1.15cqw;
+  color: var(--ink-soft);
+}
 .book-spread .link-row {
   margin-top: auto;
+  gap: 0.6cqw 1.8cqw;
   font-size: 1.5cqw;
+}
+.link-row a {
+  white-space: nowrap;
 }
 
 /* Phones: the spread is too small to read, so it's a normal page (no shelf behind it) */
@@ -262,6 +298,12 @@ body:has(.book-page--over) .site-header {
   .book-bullets {
     gap: 14px;
   }
+  .book-section {
+    gap: 8px;
+  }
+  .book-section__heading {
+    font-size: 12px;
+  }
   .book-spread__title {
     font-size: clamp(32px, 8vw, 40px);
   }
@@ -277,5 +319,16 @@ body:has(.book-page--over) .site-header {
   .book-spread .link-row {
     margin-top: 0;
     font-size: 16px;
+  }
+  .book-figures {
+    gap: 10px;
+  }
+  .book-figure img {
+    height: auto;
+    aspect-ratio: 4 / 3;
+    border-radius: 8px;
+  }
+  .book-figure figcaption {
+    font-size: 13px;
   }
 }

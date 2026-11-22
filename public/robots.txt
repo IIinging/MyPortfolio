@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://inginglimm.vercel.app/sitemap.xml

@@ -13,6 +13,6 @@ export const FUN_FACT_IDS = Object.keys(funFacts);
 
 // Shown once all of them are found.
 export const reward = {
-  title: "You found every fun fact!",
-  text: "[Bonus reward: a secret fact, a sketch, or a link to something you made for fun]",
+  title: "Congratulations!",
+  text: "You found all of the hidden fun facts. I hope they brought us a little closer!",
 };

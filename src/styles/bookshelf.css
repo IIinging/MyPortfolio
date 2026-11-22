@@ -1,11 +1,11 @@
 /* ---------- Home layout ---------- */
 /* The scene is as big as the window allows: the full width, or the full height
-   minus the header, filter bar, hint and bottom padding (~254px) — whichever is smaller.
+   minus the header, filter bar, hint and footer (~256px) — whichever is smaller.
    1.6 = 2880 / 1800, the drawing's aspect ratio.
 
    Sizes use --k (global.css) so everything scales up with the scene on big screens. */
 :root {
-  --scene-w: min(100vw - 2 * var(--scene-gutter), max(480px, (100svh - 254 * var(--k)) * 1.6));
+  --scene-w: min(100vw - 2 * var(--scene-gutter), max(480px, (100svh - 256 * var(--k)) * 1.6));
 }
 /* Phone layout (portrait): 1500 × 1690 canvas, so width = height × 0.8876 */
 :root:has(.scene--compact) {
@@ -14,7 +14,7 @@
 .home {
   max-width: calc(var(--scene-w) + 2 * var(--scene-gutter));
   margin: 0 auto;
-  padding: 0 var(--scene-gutter) calc(32 * var(--k));
+  padding: 0 var(--scene-gutter); /* the footer below gives the bottom space */
 }
 .home__scene-wrap {
   position: relative;
@@ -96,6 +96,13 @@ body:has(.home) .site-header {
   aspect-ratio: 1500 / 1690;
 }
 .scene__stage {
+  /* Starting values. JavaScript overrides them on the element itself (inline styles win):
+     --px / --py from useParallax, --glow-x / --glow-y from Bookshelf.jsx. Declaring them
+     here also lets the editor (IntelliJ) see where they come from. */
+  --px: 0;
+  --py: 0;
+  --glow-x: 60%;
+  --glow-y: 67%;
   /* --px / --py (mouse position, -1 to 1) are set by useParallax.
      Each layer moves a different amount at the edge of the scene: back 8×5px, front 24×9px. */
   --bx: calc(var(--px, 0) * -8px);
@@ -178,6 +185,10 @@ body:has(.home) .site-header {
 .shelf-item:focus-visible {
   outline: none;
 }
+.shelf-item--decor {
+  cursor: default;
+  pointer-events: none;
+}
 .shelf-item--funFact {
   --ring: var(--fun);
 }
@@ -218,6 +229,8 @@ body:has(.home) .site-header {
   pointer-events: none;
 }
 .spine__text {
+  /* How many letters the spine name has; ShelfItem.jsx sets the real number inline */
+  --chars: 10;
   writing-mode: vertical-rl; /* reads top to bottom, like English book spines */
   font-family: var(--font-hand);
   font-weight: 700;
@@ -521,8 +534,9 @@ body:has(.home) .site-header {
    bottom of the screen, with an icon over a short label for each filter, and
    the fun-fact count as the last item. */
 @media (max-width: 720px) {
+  /* The footer comes after the shelf and keeps the room for the tab bar (global.css) */
   .home {
-    padding-bottom: calc(104px + env(safe-area-inset-bottom, 0px));
+    padding-bottom: 16px;
   }
   .home__controls {
     position: fixed;

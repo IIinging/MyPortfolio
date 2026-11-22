@@ -6,6 +6,7 @@
 // To give a book to a different project, change its `project` id.
 // To add a new book: draw it, export it to /public/art/items, add a line here
 // (with a spot for it on the phone layout too).
+// type "decor": drawn on the shelf but not clickable (no button, no tab), like the book stack.
 // spineAcross: true for books lying flat, so the spine name runs across instead of up.
 // hidden: true takes a book off the shelf for now (not drawn, not clickable) but keeps its
 // art and its spot, ready for when there are more projects to give it.
@@ -88,12 +89,14 @@ export const shelfItems = [
   item("s3-b3", [1119, 674, 84, 219], [249, 674, 84, 219], { project: "equity-partnership" }),
   item("s3-b4", [1207, 703, 78, 190], [337, 703, 78, 190], { project: "nasa-space-apps" }),
   item("s3-b5", [1301, 640, 81, 254], [431, 640, 81, 254], { project: "school-leadership" }),
-  item("s3-b6", [1397, 662, 81, 232], [527, 662, 81, 232], { project: "eis-metaverse" }),
-  item("s3-b7", [1490, 665, 79, 227], [620, 665, 79, 227], { project: "blood-drive" }),
+  item("s3-b6", [1397, 662, 81, 232], [527, 662, 81, 232], { project: "blood-drive" }),
+  // Spare book (was the EIS Metaverse competition), off the shelf until a new project needs it
+  item("s3-b7", [1490, 665, 79, 227], [620, 665, 79, 227], { hidden: true }),
 
   // Bottom shelf ("Next chapter" is drawn with a dashed outline — still being written)
   item("s4-b1", [2300, 972, 81, 185], [1370, 972, 81, 185], { project: "next-chapter" }),
-  item("s4-stack", [981, 966, 268, 194], [481, 966, 268, 194], { project: "reading-list" }),
+  // The stack of books lying flat is just decoration (it used to be the reading list)
+  item("s4-stack", [981, 966, 268, 194], [481, 966, 268, 194], { type: "decor" }),
 
   // Not books
   // The lamp stands on the side table (table.webp), and the two share the nearest

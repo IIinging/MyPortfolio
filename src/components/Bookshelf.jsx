@@ -33,16 +33,25 @@ export default function Bookshelf({ filter }) {
   // The hand-drawn book animation (BookFlip): "open" before going to a book's page,
   // "close" when coming back from one ("Back to the shelf" passes state { closing: true }).
   const location = useLocation();
-  const closingFlip = () =>
-    location.state?.closing && !reducedMotion ? { direction: "close", project: location.state.project } : null;
-  const [flip, setFlip] = useState(closingFlip);
+  // Coming to the shelf with state { closing } plays that book closing; with state
+  // { opening: id } (the header's availability line) it plays that book opening, then
+  // goes to its page, just like clicking the book.
+  const flipFromLocation = () => {
+    const state = location.state;
+    if (!state || reducedMotion) return null;
+    if (state.closing) return { direction: "close", project: state.project };
+    const item = state.opening && shelfItems.find((i) => i.project === state.opening && !i.hidden);
+    return item ? { direction: "open", item, project: item.project } : null;
+  };
+  const [flip, setFlip] = useState(flipFromLocation);
   // The shelf stays mounted under an open book (App.jsx), so coming back from one is a
   // new location rather than a fresh shelf: start the closing animation right here,
   // during this render, so there's never a frame of the full shelf before it.
   const [seenKey, setSeenKey] = useState(location.key);
   if (location.key !== seenKey) {
     setSeenKey(location.key);
-    if (closingFlip()) setFlip(closingFlip());
+    const next = flipFromLocation();
+    if (next) setFlip(next);
   }
   useEffect(() => {
     preloadBookFrames(); // start decoding the book frames now, before any book is clicked
@@ -143,6 +152,9 @@ export default function Bookshelf({ filter }) {
 
   const flipDone = () => {
     if (flip.direction === "open") {
+      // Opened from the header: forget the "opening" state first, so going back to the
+      // shelf later doesn't play it again
+      if (location.state?.opening) navigate(location.pathname, { replace: true, state: null });
       // The book page now lies over this (faded) shelf, so the animation can go
       openPage(flip.item);
       return setFlip(null);
@@ -203,7 +215,21 @@ export default function Bookshelf({ filter }) {
           style={toPercent(layout.near, layout)}
         />
 
-        {shelfItems.filter((item) => !item.hidden).map((item) => {
+        {/* Decoration drawn as its own cut-out (so it moves with its layer), but not a button */}
+        {shelfItems
+          .filter((item) => !item.hidden && item.type === "decor")
+          .map((item) => (
+            <div
+              key={item.slot}
+              className={`shelf-item shelf-item--decor depth-${item.depth}`}
+              style={toPercent(boxFor(item), layout)}
+              aria-hidden="true"
+            >
+              <img src={item.src} alt="" draggable="false" />
+            </div>
+          ))}
+
+        {shelfItems.filter((item) => !item.hidden && item.type !== "decor").map((item) => {
           const dimmed = isDimmed(item);
           const fact = item.type === "funFact" ? funFacts[item.fact] : null;
           return (

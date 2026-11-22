@@ -81,6 +81,7 @@ button {
 
 /* Header */
 .site-header {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
@@ -88,7 +89,103 @@ button {
   gap: calc(16 * var(--k));
   max-width: calc(1440 * var(--k));
   margin: 0 auto;
-  padding: calc(24 * var(--k)) clamp(16px, 4vw, calc(48 * var(--k)));
+  /* 24px less padding than before the availability line was added (18 top + 6 bottom
+     instead of 24 + 24), so the header is exactly as tall as it was: the shelf, the open
+     book and its animation all keep their places (they're sized around the header). */
+  padding: calc(18 * var(--k)) clamp(16px, 4vw, calc(48 * var(--k))) calc(6 * var(--k));
+}
+/* Skip link: hidden until it gets keyboard focus */
+.skip-link {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 100;
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--bg);
+  font-weight: 600;
+  text-decoration: none;
+  transform: translateY(-200%);
+}
+.skip-link:focus,
+.skip-link:hover {
+  transform: none;
+  color: var(--bg);
+}
+#content:focus {
+  outline: none;
+}
+.site-header__id {
+  display: flex;
+  flex-direction: column;
+  gap: calc(2 * var(--k));
+}
+.site-header__status {
+  align-self: flex-start;
+  font-size: calc(14 * var(--k));
+  font-weight: 500;
+  color: var(--accent-ink);
+  text-decoration: none;
+}
+.site-header__status::before {
+  content: "";
+  display: inline-block;
+  width: 0.5em;
+  height: 0.5em;
+  margin-right: 0.45em;
+  border-radius: 50%;
+  background: #2e9e5b;
+  vertical-align: 0.08em;
+}
+.site-header__status:hover {
+  text-decoration: underline;
+}
+:root[data-theme="night"] .site-header__status {
+  color: #8db8f5;
+}
+
+/* Footer: contact details on every page */
+.site-footer {
+  max-width: calc(1440 * var(--k));
+  margin: 0 auto;
+  padding: calc(8 * var(--k)) clamp(16px, 4vw, calc(48 * var(--k))) calc(28 * var(--k));
+  font-size: calc(14 * var(--k));
+  color: var(--ink-soft);
+}
+.site-footer__links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: calc(6 * var(--k)) calc(24 * var(--k));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.site-footer__links a {
+  display: inline-block;
+  min-height: 24px;
+  padding: 2px 0;
+}
+/* Home page on bigger screens: the footer takes the place of the shelf's bottom padding,
+   so the whole home page (header, shelf, controls, hint and footer) still fits one screen,
+   also while a book lies open over it */
+@media (min-width: 721px) {
+  body:has(.home) .site-footer {
+    padding-top: calc(10 * var(--k));
+    padding-bottom: calc(14 * var(--k));
+  }
+}
+/* While a book lies open over the shelf, the footer would show through along the book's
+   bottom edge: hide it there (it keeps its space, so nothing moves when the book closes) */
+body:has(.book-page--over) .site-footer {
+  visibility: hidden;
+}
+/* Phones: the shelf's floating tab bar is fixed at the bottom, so leave room under the footer */
+@media (max-width: 720px) {
+  body:has(.home:not(.home--behind)) .site-footer {
+    padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+  }
 }
 .site-header__name {
   display: flex;
